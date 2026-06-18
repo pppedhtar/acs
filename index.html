@@ -1,0 +1,2386 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistem Pengurusan Aset dan Consumable EDHTAR</title>
+<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+<style>
+/* ============================================================
+   COMPLETE STYLES
+   ============================================================ */
+
+/* ----- RESET & BASE ----- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+.container { max-width: 1400px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); overflow: hidden; }
+
+/* ----- LOGIN MODAL (Automatic) ----- */
+.login-modal { display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); z-index: 9999; align-items: center; justify-content: center; transition: opacity 0.5s ease; }
+.login-container { background: white; width: 90%; max-width: 450px; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); overflow: hidden; animation: slideUp 0.5s ease; text-align: center; padding: 40px 30px; }
+@keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+.login-icon { font-size: 80px; margin-bottom: 20px; animation: pulse 2s infinite; }
+.login-container h2 { color: #2c3e50; margin-bottom: 10px; }
+.login-container p { color: #6c757d; margin-bottom: 20px; }
+.login-loader { width: 50px; height: 50px; border: 5px solid #f3f3f3; border-top: 5px solid #3498db; border-radius: 50%; margin: 20px auto; animation: spin 1s linear infinite; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+.login-progress { width: 100%; height: 6px; background: #e9ecef; border-radius: 3px; overflow: hidden; margin-top: 20px; }
+.login-progress-bar { height: 100%; background: linear-gradient(to right, #3498db, #2ecc71); width: 0%; transition: width 0.3s ease; border-radius: 3px; }
+.login-footer { margin-top: 20px; padding-top: 20px; border-top: 1px solid #e9ecef; color: #adb5bd; font-size: 12px; }
+body.show-login .container { display: none; }
+
+/* ----- BUTTONS ----- */
+.btn { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: all 0.3s; }
+.btn:hover { opacity: 0.9; transform: translateY(-2px); }
+.btn-primary { background: #2c3e50; color: white; }
+.btn-success { background: #2ecc71; color: white; }
+.btn-danger { background: #e74c3c; color: white; }
+.btn-warning { background: #f39c12; color: white; }
+.btn-info { background: #17a2b8; color: white; }
+.btn-sync { background: #6c5ce7; color: white; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-secondary { background: #6c757d; color: white; }
+
+/* ----- HEADER ----- */
+.header { background: linear-gradient(to right, #3498db, #2ecc71); color: white; padding: 20px 25px; }
+.header-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.header h1 { font-size: 22px; display: flex; align-items: center; gap: 10px; }
+.header-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+.header-bottom { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.2); }
+.sync-status { font-size: 12px; margin-top: 3px; color: rgba(255,255,255,0.9); }
+.sync-badge { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+.sync-badge.synced { background: #2ecc71; }
+.sync-badge.syncing { background: #f39c12; animation: pulse 1s infinite; }
+.sync-badge.error { background: #e74c3c; }
+.sync-badge.offline { background: #95a5a6; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+/* ----- TABS ----- */
+.tabs { display: flex; background: #f8f9fa; border-bottom: 2px solid #dee2e6; overflow-x: auto; }
+.tab { padding: 15px 25px; background: none; border: none; border-bottom: 3px solid transparent; cursor: pointer; font-weight: 600; color: #6c757d; transition: all 0.3s; white-space: nowrap; }
+.tab.active { color: #3498db; border-bottom-color: #3498db; background: white; }
+
+/* ----- CONTENT ----- */
+.content { padding: 25px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+
+/* ----- CARDS ----- */
+.card { background: white; border-radius: 10px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.06); border-left: 5px solid #3498db; }
+.card-title { font-size: 18px; color: #2c3e50; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+
+/* ----- STATS ----- */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 30px; }
+.stat-card { background: white; padding: 20px; border-radius: 10px; text-align: center; box-shadow: 0 3px 10px rgba(0,0,0,0.06); border-top: 4px solid #3498db; }
+.stat-card:nth-child(2) { border-top-color: #2ecc71; }
+.stat-card:nth-child(3) { border-top-color: #f39c12; }
+.stat-card:nth-child(4) { border-top-color: #e74c3c; }
+.stat-number { font-size: 32px; font-weight: bold; margin: 10px 0; color: #2c3e50; }
+.stat-label { font-size: 12px; color: #6c757d; text-transform: uppercase; font-weight: 600; }
+
+/* ----- FORMS ----- */
+.form-group { margin-bottom: 20px; position: relative; }
+.form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #495057; font-size: 14px; }
+.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px 15px; border: 2px solid #e9ecef; border-radius: 8px; font-size: 14px; transition: border-color 0.3s; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #3498db; }
+.form-group.error input, .form-group.error select, .form-group.error textarea { border-color: #e74c3c; }
+.form-row { display: flex; gap: 15px; flex-wrap: wrap; }
+.form-row .form-group { flex: 1; min-width: 150px; }
+.required::after { content: " *"; color: #e74c3c; }
+.error-message { color: #e74c3c; font-size: 12px; margin-top: 5px; display: none; }
+.error-message.show { display: block; }
+
+/* ----- ALERTS ----- */
+.alert { padding: 15px 20px; border-radius: 8px; margin: 15px 0; font-size: 14px; display: none; }
+.alert.show { display: block; }
+.alert-success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+.alert-warning { background: #fff3cd; border: 1px solid #ffeaa7; color: #856404; }
+.alert-danger { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+.alert-info { background: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; }
+
+/* ----- TABLES ----- */
+.table-container { overflow-x: auto; margin-top: 20px; border-radius: 10px; border: 1px solid #dee2e6; max-height: 500px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; background: white; }
+thead { background: linear-gradient(to right, #3498db, #2ecc71); color: white; position: sticky; top: 0; }
+th { padding: 15px; text-align: left; font-weight: 600; font-size: 14px; }
+td { padding: 12px 15px; border-bottom: 1px solid #dee2e6; font-size: 14px; }
+tr:hover { background: #f8f9fa; }
+
+/* ----- BADGES ----- */
+.badge { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.badge-good { background: #d4edda; color: #155724; }
+.badge-fair { background: #fff3cd; color: #856404; }
+.badge-poor { background: #f8d7da; color: #721c24; }
+.badge-critical { background: #dc3545; color: white; }
+.badge-basic { background: #28a745; color: white; }
+.badge-transport { background: #17a2b8; color: white; }
+.badge-warning { background: #ffc107; color: #856404; }
+.badge-fixed { background: #6c757d; color: white; }
+.badge-portable { background: #fd7e14; color: white; }
+.badge-info { background: #d1ecf1; color: #0c5460; }
+.badge-secondary { background: #6c757d; color: white; }
+
+/* ----- SEARCH ----- */
+.search-box { position: relative; margin-bottom: 20px; }
+.search-box input { width: 100%; padding: 12px 15px 12px 45px; border: 2px solid #e9ecef; border-radius: 8px; font-size: 14px; }
+.search-box i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #6c757d; }
+
+/* ----- ACTION BUTTONS ----- */
+.action-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ----- MODALS ----- */
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+.modal-content { background: white; width: 90%; max-width: 600px; border-radius: 15px; overflow: hidden; max-height: 90vh; overflow-y: auto; }
+.modal-header { background: #3498db; color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+.modal-body { padding: 30px; }
+
+/* ----- QR CODE ----- */
+.qr-container { text-align: center; padding: 20px; }
+.qr-image-container { width: 250px; height: 250px; margin: 20px auto; border: 1px solid #dee2e6; border-radius: 10px; overflow: hidden; background: white; display: flex; align-items: center; justify-content: center; }
+#qrImage { max-width: 100%; max-height: 100%; }
+.qr-info { background: #f8f9fa; padding: 15px; border-radius: 8px; margin-top: 20px; font-family: monospace; word-break: break-all; text-align: left; font-size: 13px; }
+.qr-actions { display: flex; gap: 10px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+
+/* ----- IMAGE UPLOAD ----- */
+.image-upload-container { border: 2px dashed #dee2e6; border-radius: 10px; padding: 20px; text-align: center; background: #f8f9fa; transition: all 0.3s; cursor: pointer; margin-bottom: 15px; }
+.image-upload-container:hover { border-color: #3498db; background: #f0f7ff; }
+.image-upload-container.drag-over { border-color: #2ecc71; background: #e8f7ef; }
+.image-upload-icon { font-size: 48px; color: #6c757d; margin-bottom: 10px; }
+.image-upload-text { color: #495057; margin-bottom: 5px; }
+.image-upload-hint { color: #6c757d; font-size: 12px; margin-bottom: 15px; }
+.image-preview-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 15px; }
+.image-preview-item { position: relative; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+.image-preview-item img { width: 100%; height: 100px; object-fit: cover; display: block; }
+.image-preview-remove { position: absolute; top: 5px; right: 5px; background: #e74c3c; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; opacity: 0.8; transition: opacity 0.3s; }
+.image-preview-remove:hover { opacity: 1; }
+.image-preview-name { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.7); color: white; padding: 3px 5px; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ----- IMAGE VIEWER ----- */
+.image-viewer-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 2000; align-items: center; justify-content: center; }
+.image-viewer-content { max-width: 90%; max-height: 90%; position: relative; }
+.image-viewer-content img { max-width: 100%; max-height: 90vh; object-fit: contain; }
+.image-viewer-close { position: absolute; top: -40px; right: 0; background: none; border: none; color: white; font-size: 30px; cursor: pointer; }
+.image-viewer-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.2); border: none; color: white; width: 50px; height: 50px; border-radius: 50%; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.3s; }
+.image-viewer-nav:hover { background: rgba(255,255,255,0.3); }
+.image-viewer-prev { left: 20px; }
+.image-viewer-next { right: 20px; }
+.image-viewer-counter { position: absolute; bottom: -40px; left: 0; right: 0; text-align: center; color: white; font-size: 14px; }
+
+/* ----- ZONE STATS ----- */
+.zone-stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; margin-bottom: 30px; }
+.zone-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1px solid #e9ecef; transition: transform 0.2s, box-shadow 0.2s; }
+.zone-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.12) !important; }
+.zone-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 14px; position: relative; }
+.zone-header::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: rgba(255,255,255,0.3); }
+.zone-total { background: rgba(255,255,255,0.2); padding: 3px 12px; border-radius: 20px; font-size: 14px; font-weight: bold; }
+.zone-body { padding: 12px 15px; }
+.zone-status-list { display: flex; flex-direction: column; gap: 6px; }
+.zone-status-item { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid #f0f0f0; }
+.zone-status-item:last-child { border-bottom: none; }
+.status-badge { padding: 3px 12px; border-radius: 15px; font-size: 11px; font-weight: 600; }
+.status-active { background: #d4edda; color: #155724; }
+.status-inactive { background: #f8d7da; color: #721c24; }
+.status-repair { background: #fff3cd; color: #856404; }
+.status-rosak { background: #f8d7da; color: #c62828; }
+.zone-count { font-weight: bold; font-size: 14px; color: #2c3e50; }
+.zone-footer { background: #f8f9fa; padding: 8px 15px; font-size: 11px; color: #6c757d; text-align: center; border-top: 1px solid #e9ecef; }
+.zone-footer .btn-info { background: rgba(23, 162, 184, 0.1); color: #17a2b8; border: 1px solid rgba(23, 162, 184, 0.2); transition: all 0.3s; margin-left: 10px; padding: 2px 10px; font-size: 10px; }
+.zone-footer .btn-info:hover { background: #17a2b8; color: white; transform: scale(1.05); }
+
+/* ----- FILTER BUTTONS ----- */
+.filter-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 15px; align-items: center; }
+.filter-buttons .btn-sm { transition: all 0.3s ease; }
+.filter-buttons .btn-sm:hover { transform: translateY(-2px); }
+.filter-buttons .btn-sm.active { opacity: 1 !important; transform: scale(1.05) !important; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+.filter-count { margin-left: auto; font-size: 12px; color: #6c757d; display: flex; align-items: center; }
+.filter-count strong { margin-left: 5px; font-size: 16px; color: #2c3e50; }
+
+/* ----- LOADING ----- */
+.loading-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 3000; align-items: center; justify-content: center; }
+.loading-spinner { border: 5px solid #f3f3f3; border-top: 5px solid #3498db; border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+/* ----- STOCK STATUS ----- */
+.stock-low { background-color: #fff3cd !important; border-left: 4px solid #ffc107; }
+.stock-out { background-color: #f8d7da !important; border-left: 4px solid #dc3545; }
+
+/* ----- RESPONSIVE ----- */
+@media (max-width: 1024px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .header-controls { flex-wrap: wrap; }
+    .image-preview-container { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+    .qr-image-container { width: 200px; height: 200px; }
+    .zone-stats-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+}
+@media (max-width: 600px) {
+    .stats { grid-template-columns: 1fr; }
+    .header h1 { font-size: 18px; }
+    .zone-stats-grid { grid-template-columns: 1fr; }
+    .filter-buttons { flex-direction: column; align-items: stretch; }
+    .filter-count { margin-left: 0; justify-content: center; }
+}
+</style>
+</head>
+<body class="show-login">
+
+<!-- ============================================================
+     LOGIN MODAL - AUTOMATIC
+     ============================================================ -->
+<div id="loginModal" class="login-modal">
+    <div class="login-container">
+        <div class="login-icon">🏥</div>
+        <h2>Sistem Pengurusan Aset dan Consumable EDHTAR</h2>
+        <p style="color:#6c757d;font-size:14px;">Hospital Tengku Ampuan Rahimah</p>
+        <p style="color:#6c757d;font-size:13px;margin-top:5px;">⏳ Sistem sedang dimuatkan...</p>
+        <div class="login-loader"></div>
+        <div class="login-progress">
+            <div class="login-progress-bar" id="loginProgressBar"></div>
+        </div>
+        <div class="login-footer">
+            <p>⚠️ Akses hanya untuk kakitangan yang diberi kuasa sahaja</p>
+            <p style="margin-top:5px;font-size:11px;">JABATAN KECEMASAN DAN TRAUMA HTAR</p>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     MAIN SYSTEM
+     ============================================================ -->
+<div class="container">
+
+    <!-- ========== HEADER ========== -->
+    <div class="header">
+        <div class="header-top">
+            <h1>🏥 Sistem Pengurusan Aset dan Consumable EDHTAR</h1>
+            <div class="header-controls">
+                <button class="btn btn-sync" onclick="manualSync()" id="syncBtn">🔄 Sync</button>
+                <button class="btn btn-success" onclick="toggleAutoSync()" id="autoSyncBtn">⏰ Auto-Sync: ON</button>
+                <button class="btn btn-primary" onclick="printReport()">🖨️ Cetak</button>
+                <button class="btn btn-success" onclick="exportData()">📊 Export</button>
+                <button class="btn btn-info" onclick="backupFullData()">💿 Backup</button>
+            </div>
+        </div>
+        <div class="header-bottom">
+            <div id="syncStatus" class="sync-status" style="margin-top:0;">
+                <span class="sync-badge" id="syncBadge"></span>
+                <span id="syncStatusText">Sedia untuk digunakan</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== TABS ========== -->
+    <div class="tabs">
+        <button class="tab active" onclick="showTab('dashboard')">📊 Dashboard</button>
+        <button class="tab" onclick="showTab('medical')">🩺 Peralatan Perubatan</button>
+        <button class="tab" onclick="showTab('consumable')">📦 Consumable EDHTAR</button>
+        <button class="tab" onclick="showTab('reports')">📈 Laporan</button>
+    </div>
+
+    <!-- ========== CONTENT ========== -->
+    <div class="content">
+
+        <!-- ===== DASHBOARD TAB ===== -->
+        <div id="dashboardTab" class="tab-content">
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-label">Jumlah Aset Perubatan</div>
+                    <div class="stat-number" id="totalAssets">0</div>
+                    <small>Aktif</small>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Jumlah Consumable</div>
+                    <div class="stat-number" id="totalConsumable">0</div>
+                    <small>Item</small>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Stok Rendah</div>
+                    <div class="stat-number" id="lowStockCount">0</div>
+                    <small>Perlu perhatian</small>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Stok Habis</div>
+                    <div class="stat-number" id="outOfStockCount">0</div>
+                    <small>Perlu order</small>
+                </div>
+            </div>
+
+            <!-- ZONE STATISTICS -->
+            <div class="card" style="margin-bottom:30px;">
+                <h3 class="card-title">📍 Maklumat Aset Mengikut Zon & Status</h3>
+                <div id="zoneStatsContainer" class="zone-stats-grid">
+                    <div style="padding:20px;text-align:center;color:#6c757d;grid-column:1/-1;">Memuatkan data zon...</div>
+                </div>
+            </div>
+
+            <!-- CHARTS -->
+            <div class="grid-2">
+                <div class="card">
+                    <h3 class="card-title">📊 Aset Perubatan mengikut Kategori</h3>
+                    <div id="categoryChart" style="height:300px;">
+                        <div style="padding:20px;text-align:center;color:#6c757d;">Loading chart...</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 class="card-title">📦 Consumable mengikut Kategori</h3>
+                    <div id="consumableCategoryChart" style="height:300px;">
+                        <div style="padding:20px;text-align:center;color:#6c757d;">Loading chart...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOW STOCK ALERT -->
+            <div class="card" style="margin-top:30px;">
+                <h3 class="card-title">⚠️ Amaran Stok Rendah / Habis</h3>
+                <div id="lowStockAlert" style="max-height:300px;overflow-y:auto;">
+                    <div style="padding:20px;text-align:center;color:#6c757d;">Tiada amaran stok</div>
+                </div>
+            </div>
+
+            <!-- RECENT ACTIVITIES -->
+            <div class="card" style="margin-top:30px;">
+                <h3 class="card-title">📝 Aktiviti Terkini</h3>
+                <div id="recentActivities" style="max-height:300px;overflow-y:auto;">
+                    <div style="padding:20px;text-align:center;color:#6c757d;">Tiada aktiviti terkini</div>
+                </div>
+            </div>
+
+            <!-- QUICK ACTIONS -->
+            <div class="card" style="margin-top:30px;">
+                <h3 class="card-title">🚀 Tindakan Pantas</h3>
+                <div class="grid-4">
+                    <button class="btn btn-success" onclick="showTab('medical')">➕ Tambah Alat</button>
+                    <button class="btn btn-info" onclick="showTab('consumable')">📦 Tambah Consumable</button>
+                    <button class="btn btn-warning" onclick="quickCheck()">✅ Semak Pantas</button>
+                    <button class="btn btn-primary" onclick="printAssetLabels()">🏷️ Cetak Label</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== MEDICAL TAB ===== -->
+        <div id="medicalTab" class="tab-content" style="display:none;">
+            <div class="grid-2">
+                <!-- MEDICAL FORM -->
+                <div class="card">
+                    <h3 class="card-title">🩺 Daftar Peralatan Perubatan Baru</h3>
+                    <div id="medicalAlert" class="alert"></div>
+                    <form id="medicalForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="required">No. Siri Aset</label>
+                                <input type="text" id="assetSerial" placeholder="HTAR/MED/XXXX" required onblur="checkAssetSerial()">
+                                <div id="assetSerialError" class="error-message"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="required">Kategori</label>
+                                <select id="assetCategory" required>
+                                    <option value="">Pilih Kategori</option>
+                                    <option>Monitor Vital kritikal</option>
+                                    <option>Monitor Vital basic</option>
+                                    <option>Monitor Vital transport</option>
+                                    <option>Ventilator</option>
+                                    <option>Defibrillator</option>
+                                    <option>Infusion Pump</option>
+                                    <option>Syringe Pump</option>
+                                    <option>ECG Machine</option>
+                                    <option>Ultrasound</option>
+                                    <option>X-ray Mobile</option>
+                                    <option>Anesthesia Machine</option>
+                                    <option>Lain-lain</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="required">Nama Peralatan</label>
+                                <input type="text" id="assetName" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="required">Jenama</label>
+                                <input type="text" id="assetBrand" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="required">Model</label>
+                                <input type="text" id="assetModel" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="required">Lokasi Hak Milik</label>
+                                <select id="currentLocation" required>
+                                    <option value="">Pilih Lokasi</option>
+                                    <option>Triage</option>
+                                    <option>Red Zone</option>
+                                    <option>Yellow Zone Trauma</option>
+                                    <option>Procedure Room</option>
+                                    <option>Observation Bay</option>
+                                    <option>Pediarics&Obstetric (PeObs)</option>
+                                    <option>Yellow Zone Medical</option>
+                                    <option>CCARS</option>
+                                    <option>Green Zone</option>
+                                    <option>PRPA</option>
+                                    <option>CARE_Respi</option>
+                                    <option>CARE_Cardio</option>
+                                    <option>BER Room</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Status Monitor</label>
+                                <select id="monitorStatus">
+                                    <option value="">Pilih Status Monitor</option>
+                                    <option value="Fixed">Fixed</option>
+                                    <option value="Portable">Portable</option>
+                                    <option value="Transport">Transport</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="required">Status</label>
+                                <select id="assetStatus" required>
+                                    <option value="active">Aktif</option>
+                                    <option value="inactive">Tidak Aktif</option>
+                                    <option value="repair">Baikpulih</option>
+                                    <option value="Rosak">Rosak</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Tarikh PPM</label>
+                                <input type="date" id="ppmDate">
+                            </div>
+                            <div class="form-group">
+                                <label>Next PPM</label>
+                                <input type="date" id="nextPPMDate">
+                            </div>
+                        </div>
+
+                        <!-- IMAGE UPLOAD -->
+                        <div class="form-group">
+                            <label>Gambar Peralatan</label>
+                            <div class="image-upload-container" id="imageUploadContainer" onclick="document.getElementById('assetImages').click()">
+                                <div class="image-upload-icon">📷</div>
+                                <div class="image-upload-text">Klik untuk memuat naik gambar</div>
+                                <div class="image-upload-hint">Format: JPG, PNG (Maks: 5MB setiap gambar)</div>
+                                <div class="image-upload-hint">Anda boleh muat naik berbilang gambar</div>
+                                <button type="button" class="btn btn-sm btn-primary" onclick="event.stopPropagation(); document.getElementById('assetImages').click()">📁 Pilih Gambar</button>
+                            </div>
+                            <input type="file" id="assetImages" accept=".jpg,.jpeg,.png,.gif" multiple style="display:none;">
+                            <div id="imagePreview" class="image-preview-container"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Spesifikasi Teknikal</label>
+                            <textarea id="specifications" rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Accessories Included</label>
+                            <textarea id="accessories" rows="2" placeholder="Senaraikan aksesori"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Nota/Remark</label>
+                            <textarea id="assetNotes" rows="2"></textarea>
+                        </div>
+                        <div class="action-buttons">
+                            <button type="submit" class="btn btn-success">💾 Simpan Aset</button>
+                            <button type="button" class="btn btn-warning" onclick="clearMedicalForm()">🔄 Reset</button>
+                            <button type="button" class="btn btn-info" onclick="generateQRCode()">🔲 Jana QR Code</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- MEDICAL TABLE -->
+                <div class="card">
+                    <h3 class="card-title">📋 Senarai Peralatan Perubatan</h3>
+                    <div class="search-box">
+                        <i>🔍</i>
+                        <input type="text" id="searchMedical" placeholder="Cari peralatan..." onkeyup="searchMedicalAssets()">
+                    </div>
+                    <!-- FILTER BUTTONS -->
+                    <div class="filter-buttons">
+                        <button class="btn btn-sm btn-primary active" onclick="filterMedicalByStatus('all', event)">📊 Semua</button>
+                        <button class="btn btn-sm btn-success" onclick="filterMedicalByStatus('active', event)">✅ Aktif</button>
+                        <button class="btn btn-sm btn-warning" onclick="filterMedicalByStatus('repair', event)">🔧 Baikpulih</button>
+                        <button class="btn btn-sm btn-danger" onclick="filterMedicalByStatus('Rosak', event)">⚠️ Rosak</button>
+                        <button class="btn btn-sm btn-secondary" onclick="filterMedicalByStatus('inactive', event)">❌ Tidak Aktif</button>
+                        <span class="filter-count">Jumlah: <strong id="filteredCount">0</strong></span>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No. Siri</th>
+                                    <th>Nama</th>
+                                    <th>Status Monitor</th>
+                                    <th>Lokasi</th>
+                                    <th>Status</th>
+                                    <th>Tarikh PPM</th>
+                                    <th>Next PPM</th>
+                                    <th>Tindakan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="medicalTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== CONSUMABLE TAB ===== -->
+        <div id="consumableTab" class="tab-content" style="display:none;">
+            <div class="grid-2">
+                <!-- CONSUMABLE FORM -->
+                <div class="card">
+                    <h3 class="card-title">📦 Daftar Consumable Baru</h3>
+                    <div id="consumableAlert" class="alert"></div>
+                    <form id="consumableForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="required">Kod Consumable</label>
+                                <input type="text" id="consumableCode" placeholder="HTAR/CON/XXXX" required onblur="checkConsumableCode()">
+                                <div id="consumableCodeError" class="error-message"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="required">Nama Consumable</label>
+                                <input type="text" id="consumableName" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="required">Kategori</label>
+                                <select id="consumableCategory" required>
+                                    <option value="">Pilih Kategori</option>
+                                    <option>Alat Pakai Buang (Disposable)</option>
+                                    <option>Ubat & Farmasi</option>
+                                    <option>Alat PPE</option>
+                                    <option>Alat Tulis & Pejabat</option>
+                                    <option>Pembersihan & Sanitasi</option>
+                                    <option>Linen & Pakaian</option>
+                                    <option>Makanan & Minuman</option>
+                                    <option>Lain-lain</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="required">Unit</label>
+                                <select id="consumableUnit" required>
+                                    <option value="unit">Unit</option>
+                                    <option value="kotak">Kotak</option>
+                                    <option value="pek">Pek</option>
+                                    <option value="botol">Botol</option>
+                                    <option value="karton">Karton</option>
+                                    <option value="roll">Roll</option>
+                                    <option value="pasang">Pasang</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="required">Lokasi Simpanan</label>
+                                <select id="consumableLocation" required>
+                                    <option value="">Pilih Lokasi</option>
+                                    <option>Store Utama - Red Zone</option>
+                                    <option>Store Utama - Yellow Zone</option>
+                                    <option>Store Utama - Green Zone</option>
+                                    <option>Store Mini - Resus</option>
+                                    <option>Store Mini - Trauma</option>
+                                    <option>Store Mini - PeObs</option>
+                                    <option>Store Mini - CCARS</option>
+                                    <option>Store Farmasi</option>
+                                    <option>Store Am</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="required">Stok Minimum (Amaran)</label>
+                                <input type="number" id="consumableMinStock" value="10" min="0" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="required">Stok Semasa (Jumlah Terima)</label>
+                                <input type="number" id="consumableCurrentStock" value="0" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Harga Seunit (RM)</label>
+                                <input type="number" step="0.01" id="consumablePrice" value="0" min="0">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Tarikh Terima Terkini</label>
+                                <input type="date" id="consumableLastReceived">
+                            </div>
+                            <div class="form-group">
+                                <label>Pembekal</label>
+                                <input type="text" id="consumableSupplier">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Nota / Remark</label>
+                            <textarea id="consumableNotes" rows="2"></textarea>
+                        </div>
+                        <div class="action-buttons">
+                            <button type="submit" class="btn btn-success">💾 Simpan Consumable</button>
+                            <button type="button" class="btn btn-warning" onclick="clearConsumableForm()">🔄 Reset</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- CONSUMABLE TABLE -->
+                <div class="card">
+                    <h3 class="card-title">📋 Senarai Consumable</h3>
+                    <div class="search-box">
+                        <i>🔍</i>
+                        <input type="text" id="searchConsumable" placeholder="Cari consumable..." onkeyup="searchConsumable()">
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Kod</th>
+                                    <th>Nama</th>
+                                    <th>Kategori</th>
+                                    <th>Lokasi</th>
+                                    <th>Stok</th>
+                                    <th>Unit</th>
+                                    <th>Status Stok</th>
+                                    <th>Tindakan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="consumableTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TRANSACTIONS -->
+            <div class="card" style="margin-top:30px;">
+                <h3 class="card-title">📊 Transaksi Consumable (Terima / Keluar)</h3>
+                <div class="grid-2">
+                    <div>
+                        <h4>📥 Rekod Penerimaan</h4>
+                        <form id="receiveForm">
+                            <div class="form-group">
+                                <label>Pilih Consumable</label>
+                                <select id="receiveConsumable" required>
+                                    <option value="">Pilih Consumable</option>
+                                </select>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Jumlah Terima</label>
+                                    <input type="number" id="receiveQuantity" min="1" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Tarikh Terima</label>
+                                    <input type="date" id="receiveDate" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Nota Penerimaan</label>
+                                <textarea id="receiveNote" rows="2" placeholder="Contoh: Dari pembekal, No. Invoice"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-success">✅ Rekod Penerimaan</button>
+                        </form>
+                    </div>
+                    <div>
+                        <h4>📤 Rekod Pengeluaran</h4>
+                        <form id="issueForm">
+                            <div class="form-group">
+                                <label>Pilih Consumable</label>
+                                <select id="issueConsumable" required>
+                                    <option value="">Pilih Consumable</option>
+                                </select>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Jumlah Keluar</label>
+                                    <input type="number" id="issueQuantity" min="1" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Tarikh Keluar</label>
+                                    <input type="date" id="issueDate" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Destinasi / Pengguna</label>
+                                <select id="issueDestination" required>
+                                    <option value="">Pilih Destinasi</option>
+                                    <option>Red Zone</option>
+                                    <option>Yellow Zone Trauma</option>
+                                    <option>Procedure Room</option>
+                                    <option>Observation Bay</option>
+                                    <option>Pediarics&Obstetric (PeObs)</option>
+                                    <option>Yellow Zone Medical</option>
+                                    <option>CCARS</option>
+                                    <option>Green Zone</option>
+                                    <option>PRPA</option>
+                                    <option>CARE_Respi</option>
+                                    <option>CARE_Cardio</option>
+                                    <option>BER Room</option>
+                                    <option>Lain-lain</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Nota Pengeluaran</label>
+                                <textarea id="issueNote" rows="2" placeholder="Tujuan penggunaan"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-warning">📤 Rekod Pengeluaran</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TRANSACTION HISTORY -->
+            <div class="card" style="margin-top:30px;">
+                <h3 class="card-title">📋 Sejarah Transaksi Consumable</h3>
+                <div class="search-box">
+                    <i>🔍</i>
+                    <input type="text" id="searchTransaction" placeholder="Cari transaksi..." onkeyup="searchTransactions()">
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tarikh</th>
+                                <th>Consumable</th>
+                                <th>Jenis</th>
+                                <th>Jumlah</th>
+                                <th>Destinasi/Sumber</th>
+                                <th>Nota</th>
+                                <th>Oleh</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== REPORTS TAB ===== -->
+        <div id="reportsTab" class="tab-content" style="display:none;">
+            <div class="grid-2">
+                <div class="card">
+                    <h3 class="card-title">📈 Penjana Laporan</h3>
+                    <div class="form-group">
+                        <label>Jenis Laporan</label>
+                        <select id="reportType" onchange="showReportOptions()">
+                            <option value="">Pilih Jenis Laporan</option>
+                            <option value="inventory">Laporan Inventori Peralatan Perubatan</option>
+                            <option value="consumable">Laporan Stok Consumable</option>
+                            <option value="transactions">Laporan Transaksi Consumable</option>
+                            <option value="lowstock">Laporan Stok Rendah / Habis</option>
+                            <option value="summary">Ringkasan Keseluruhan</option>
+                        </select>
+                    </div>
+                    <div id="reportOptions" style="display:none;"></div>
+                    <div class="form-group">
+                        <label>Format Output</label>
+                        <div class="form-row">
+                            <label><input type="radio" name="format" value="pdf" checked> PDF</label>
+                            <label><input type="radio" name="format" value="print"> Cetak</label>
+                        </div>
+                    </div>
+                    <button class="btn btn-success" onclick="generateReport()" style="width:100%;margin-top:20px;">📊 Jana Laporan</button>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">👁️ Pratonton Laporan</h3>
+                    <div id="reportPreview" style="height:400px;overflow-y:auto;padding:15px;background:#f8f9fa;border-radius:8px;">
+                        <div style="text-align:center;color:#6c757d;padding:50px;">Pilih jenis laporan untuk pratonton</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top:30px;">
+                <h3 class="card-title">🚀 Laporan Cepat</h3>
+                <div class="grid-4">
+                    <button class="btn btn-sm btn-primary" onclick="quickReport('medical_assets')">🩺 Senarai Peralatan</button>
+                    <button class="btn btn-sm btn-success" onclick="quickReport('consumable_list')">📦 Senarai Consumable</button>
+                    <button class="btn btn-sm btn-warning" onclick="quickReport('low_stock')">⚠️ Stok Rendah</button>
+                    <button class="btn btn-sm btn-info" onclick="quickReport('transactions')">📊 Ringkasan Transaksi</button>
+                </div>
+                <div class="grid-4" style="margin-top:15px;">
+                    <button class="btn btn-sm btn-primary" onclick="quickReport('location_summary')">🏢 Ringkasan Lokasi</button>
+                    <button class="btn btn-sm btn-success" onclick="quickReport('category_summary')">📊 Ringkasan Kategori</button>
+                    <button class="btn btn-sm btn-info" onclick="quickReport('monitor_summary')">🖥️ Status Monitor</button>
+                    <button class="btn btn-sm btn-warning" onclick="quickReport('consumable_category')">📦 Kategori Consumable</button>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- end content -->
+</div><!-- end container -->
+
+<!-- ============================================================
+     MODALS
+     ============================================================ -->
+
+<!-- ASSET MODAL -->
+<div id="assetModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🩺 Maklumat Aset Terperinci</h3>
+            <button onclick="closeModal()" style="background:none;border:none;color:white;font-size:24px;">×</button>
+        </div>
+        <div class="modal-body" id="assetModalBody"></div>
+    </div>
+</div>
+
+<!-- CONSUMABLE MODAL -->
+<div id="consumableModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>📦 Maklumat Consumable Terperinci</h3>
+            <button onclick="closeConsumableModal()" style="background:none;border:none;color:white;font-size:24px;">×</button>
+        </div>
+        <div class="modal-body" id="consumableModalBody"></div>
+    </div>
+</div>
+
+<!-- IMAGE VIEWER MODAL -->
+<div id="imageViewerModal" class="image-viewer-modal">
+    <div class="image-viewer-content">
+        <button class="image-viewer-close" onclick="closeImageViewer()">×</button>
+        <button class="image-viewer-nav image-viewer-prev" onclick="prevImage()">‹</button>
+        <img id="viewerImage" src="" alt="Gambar Aset">
+        <button class="image-viewer-nav image-viewer-next" onclick="nextImage()">›</button>
+        <div class="image-viewer-counter" id="imageCounter">1 / 1</div>
+    </div>
+</div>
+
+<!-- QR MODAL -->
+<div id="qrModal" class="modal">
+    <div class="modal-content" style="max-width:600px;">
+        <div class="modal-header">
+            <h3>🔲 QR Code Aset</h3>
+            <button onclick="closeQRModal()" style="background:none;border:none;color:white;font-size:24px;">×</button>
+        </div>
+        <div class="modal-body" id="qrModalBody"></div>
+    </div>
+</div>
+
+<!-- LOADING OVERLAY -->
+<div id="loadingOverlay" class="loading-overlay">
+    <div class="loading-spinner"></div>
+</div>
+
+<!-- ============================================================
+     JAVASCRIPT - COMPLETE (Tanpa Local Storage)
+     ============================================================ -->
+<script>
+// ============================================================
+// EDHTAR SYSTEM - VERSION 4.2.0 (100% Cloud Storage)
+// ============================================================
+
+// ==================== CONFIGURATION ====================
+// ⚠️ GANTIKAN URL INI DENGAN URL GOOGLE SCRIPT ANDA
+// URL ini TERSEMBUNYI dari paparan dashboard
+// Hanya boleh diakses melalui console atau developer tools
+const API_URL = 'https://script.google.com/macros/s/AKfycbxMycyRUYXSk8Q2_nfPxeCVD5oc_CbF8of7KzbgYm7gOW2RF9VELjvFkPd6dcAoL2VeTA/exec'; // GANTI dengan URL anda
+
+let medicalAssets = [];
+let consumableItems = [];
+let consumableTransactions = [];
+let activities = [];
+let counters = {};
+let isSyncing = false;
+let autoSyncEnabled = localStorage.getItem('auto_sync_enabled') !== 'false';
+let syncInterval = null;
+let editingAssetId = null;
+let editingConsumableId = null;
+let uploadedImages = [];
+let currentAssetImages = [];
+let currentImageViewerIndex = 0;
+let lastSyncTime = localStorage.getItem('last_sync_time') || null;
+let currentMedicalFilter = 'all';
+let isDataLoaded = false;
+
+// ==================== AUTO LOGIN ====================
+
+function autoLogin() {
+    const progressBar = document.getElementById('loginProgressBar');
+    let progress = 0;
+    
+    const interval = setInterval(function() {
+        progress += Math.random() * 15 + 5;
+        if (progress > 100) progress = 100;
+        progressBar.style.width = progress + '%';
+        
+        if (progress >= 100) {
+            clearInterval(interval);
+            setTimeout(function() {
+                hideLogin();
+                initializeSystem();
+                addActivity('Sistem dimuatkan secara automatik');
+            }, 500);
+        }
+    }, 200);
+}
+
+function checkLoginStatus() {
+    // Auto-login sentiasa aktif
+    hideLogin();
+    initializeSystem();
+}
+
+function showLogin() {
+    document.body.classList.add('show-login');
+    document.getElementById('loginModal').style.display = 'flex';
+}
+
+function hideLogin() {
+    document.body.classList.remove('show-login');
+    document.getElementById('loginModal').style.display = 'none';
+}
+
+// ==================== INITIALIZATION ====================
+
+function initializeSystem() {
+    // Set API URL (hidden from UI)
+    console.log('🔗 API URL configured:', API_URL);
+    loadAllData();
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('ppmDate').value = today;
+    document.getElementById('receiveDate').value = today;
+    document.getElementById('issueDate').value = today;
+    document.getElementById('consumableLastReceived').value = today;
+    setupAutoSync();
+    setupEventListeners();
+    initImageUpload();
+}
+
+function setupEventListeners() {
+    document.getElementById('medicalForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (!validateMedicalForm()) return;
+        if (editingAssetId) updateMedicalAsset();
+        else saveMedicalAsset();
+    });
+
+    document.getElementById('consumableForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (!validateConsumableForm()) return;
+        if (editingConsumableId) updateConsumable();
+        else saveConsumable();
+    });
+
+    document.getElementById('receiveForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        receiveConsumable();
+    });
+
+    document.getElementById('issueForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        issueConsumable();
+    });
+}
+
+// ==================== DATA LOADING FROM GOOGLE SHEETS ====================
+
+async function loadAllData() {
+    if (!API_URL || API_URL === 'YOUR_GOOGLE_SCRIPT_URL_HERE') { 
+        updateSyncStatus('⚠️ Sila setup URL Google Sheets', 'error');
+        console.error('❌ API URL not configured! Please set your Google Script URL.');
+        alert('⚠️ URL Google Sheets belum dikonfigurasikan!\n\nSila kemas kini URL di dalam kod JavaScript.');
+        return; 
+    }
+    showLoading();
+    updateSyncStatus('🔄 Memuatkan data dari cloud...', 'syncing');
+    try {
+        const response = await fetch(API_URL + '?action=fetch&t=' + Date.now());
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const result = await response.json();
+        if (result.success && result.data) {
+            const data = result.data;
+            medicalAssets = data.medicalAssets || [];
+            consumableItems = data.consumableItems || [];
+            consumableTransactions = data.consumableTransactions || [];
+            activities = data.activities || [];
+            counters = data.counters || {};
+            isDataLoaded = true;
+            updateSyncStatus(`✅ Data dimuatkan (${medicalAssets.length} aset, ${consumableItems.length} consumable)`, 'synced');
+            refreshUI();
+            console.log('✅ Data loaded successfully from Google Sheets');
+        } else {
+            throw new Error(result.message || 'Data tidak ditemui');
+        }
+    } catch (error) {
+        console.error('❌ Load error:', error);
+        updateSyncStatus('⚠️ Gagal memuatkan data dari cloud', 'error');
+        // Try to use cached data if available
+        try {
+            const cached = localStorage.getItem('edhtar_cached_data');
+            if (cached) {
+                const data = JSON.parse(cached);
+                medicalAssets = data.medicalAssets || [];
+                consumableItems = data.consumableItems || [];
+                consumableTransactions = data.consumableTransactions || [];
+                activities = data.activities || [];
+                counters = data.counters || {};
+                updateSyncStatus(`⚠️ Menggunakan data cache (${medicalAssets.length} aset)`, 'offline');
+                refreshUI();
+                console.log('⚠️ Using cached data');
+            } else {
+                // Start with empty data
+                medicalAssets = [];
+                consumableItems = [];
+                consumableTransactions = [];
+                activities = [];
+                counters = {};
+                refreshUI();
+            }
+        } catch (e) { console.error(e); }
+    }
+    hideLoading();
+}
+
+// ==================== SYNC FUNCTIONS ====================
+
+async function syncData() {
+    if (isSyncing || !API_URL) return;
+    if (API_URL === 'YOUR_GOOGLE_SCRIPT_URL_HERE') {
+        alert('⚠️ Sila konfigurasikan URL Google Sheets terlebih dahulu!');
+        return;
+    }
+    isSyncing = true;
+    updateSyncStatus('🔄 Menyegerakkan data ke cloud...', 'syncing');
+    const syncBtn = document.getElementById('syncBtn');
+    if (syncBtn) syncBtn.disabled = true;
+    try {
+        const syncData = {
+            action: 'sync',
+            data: {
+                medicalAssets: medicalAssets,
+                consumableItems: consumableItems,
+                consumableTransactions: consumableTransactions,
+                activities: activities,
+                counters: counters
+            },
+            timestamp: new Date().toISOString(),
+            deviceId: 'web_' + Date.now()
+        };
+        console.log('📤 Sending sync...');
+        
+        // Try POST with JSON
+        try {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(syncData)
+            });
+            const result = await response.json();
+            if (result.success) {
+                console.log('✅ Sync successful:', result);
+                updateSyncStatus(`✅ Sync OK (${new Date().toLocaleTimeString('ms-MY')})`, 'synced');
+                lastSyncTime = new Date().toISOString();
+                localStorage.setItem('last_sync_time', lastSyncTime);
+                // Cache data locally
+                localStorage.setItem('edhtar_cached_data', JSON.stringify({
+                    medicalAssets: medicalAssets,
+                    consumableItems: consumableItems,
+                    consumableTransactions: consumableTransactions,
+                    activities: activities,
+                    counters: counters
+                }));
+                refreshUI();
+                addActivity('Data disegerakkan ke Google Sheets');
+            } else {
+                throw new Error(result.message || 'Sync failed');
+            }
+        } catch (fetchError) {
+            console.log('❌ POST failed, trying GET fallback...');
+            // Fallback: Use GET with URL parameters
+            const params = new URLSearchParams({
+                action: 'sync',
+                data: JSON.stringify(syncData.data),
+                timestamp: new Date().toISOString()
+            });
+            const response = await fetch(API_URL + '?' + params.toString());
+            const result = await response.json();
+            if (result.success) {
+                console.log('✅ Sync successful (GET fallback)');
+                updateSyncStatus(`✅ Sync OK (${new Date().toLocaleTimeString('ms-MY')})`, 'synced');
+                lastSyncTime = new Date().toISOString();
+                localStorage.setItem('last_sync_time', lastSyncTime);
+                localStorage.setItem('edhtar_cached_data', JSON.stringify({
+                    medicalAssets: medicalAssets,
+                    consumableItems: consumableItems,
+                    consumableTransactions: consumableTransactions,
+                    activities: activities,
+                    counters: counters
+                }));
+                refreshUI();
+                addActivity('Data disegerakkan ke Google Sheets');
+            } else {
+                throw new Error(result.message || 'Sync failed');
+            }
+        }
+    } catch (error) {
+        console.error('❌ Sync error:', error);
+        updateSyncStatus('⚠️ Sync gagal - semak sambungan internet', 'error');
+        alert('⚠️ Gagal menyegerakkan data ke Google Sheets.\n\nSila semak sambungan internet dan cuba lagi.');
+    }
+    isSyncing = false;
+    if (syncBtn) syncBtn.disabled = false;
+}
+
+function manualSync() {
+    if (!API_URL || API_URL === 'YOUR_GOOGLE_SCRIPT_URL_HERE') {
+        alert('⚠️ Sila konfigurasikan URL Google Sheets terlebih dahulu!\n\nKemaskini API_URL di dalam kod JavaScript.');
+        return;
+    }
+    if (confirm('🔄 Segerakkan data dengan Google Sheets?')) syncData();
+}
+
+function toggleAutoSync() {
+    autoSyncEnabled = !autoSyncEnabled;
+    localStorage.setItem('auto_sync_enabled', autoSyncEnabled);
+    const btn = document.getElementById('autoSyncBtn');
+    btn.textContent = autoSyncEnabled ? '⏰ Auto-Sync: ON' : '⏰ Auto-Sync: OFF';
+    btn.className = autoSyncEnabled ? 'btn btn-success' : 'btn btn-warning';
+    if (autoSyncEnabled) startAutoSync();
+    else stopAutoSync();
+    addActivity(autoSyncEnabled ? 'Auto-sync diaktifkan' : 'Auto-sync dinyahaktifkan');
+}
+
+function setupAutoSync() {
+    const btn = document.getElementById('autoSyncBtn');
+    btn.textContent = autoSyncEnabled ? '⏰ Auto-Sync: ON' : '⏰ Auto-Sync: OFF';
+    btn.className = autoSyncEnabled ? 'btn btn-success' : 'btn btn-warning';
+    if (autoSyncEnabled) startAutoSync();
+}
+
+function startAutoSync() {
+    stopAutoSync();
+    syncInterval = setInterval(() => {
+        if (autoSyncEnabled && !isSyncing && API_URL && isDataLoaded) syncData();
+    }, 30000);
+}
+
+function stopAutoSync() {
+    if (syncInterval) { clearInterval(syncInterval); syncInterval = null; }
+}
+
+function updateSyncStatus(message, status) {
+    document.getElementById('syncStatusText').textContent = message;
+    const badge = document.getElementById('syncBadge');
+    badge.className = 'sync-badge';
+    if (status === 'synced') badge.classList.add('synced');
+    else if (status === 'syncing') badge.classList.add('syncing');
+    else if (status === 'error') badge.classList.add('error');
+    else if (status === 'offline') badge.classList.add('offline');
+}
+
+// ==================== UI FUNCTIONS ====================
+
+function showTab(tabName) {
+    document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(tabName + 'Tab').style.display = 'block';
+    const tabs = document.querySelectorAll('.tab');
+    for (let tab of tabs) {
+        if (tab.textContent.includes(tabName === 'dashboard' ? 'Dashboard' : 
+            tabName === 'medical' ? 'Peralatan Perubatan' :
+            tabName === 'consumable' ? 'Consumable EDHTAR' : 'Laporan')) {
+            tab.classList.add('active');
+            break;
+        }
+    }
+    editingAssetId = null;
+    document.querySelector('#medicalForm button[type="submit"]').textContent = '💾 Simpan Aset';
+    clearErrors();
+    hideAlert('medicalAlert');
+    hideAlert('consumableAlert');
+    if (!editingAssetId) clearUploadedImages();
+    if (tabName === 'dashboard') updateDashboard();
+    if (tabName === 'medical') renderMedicalTable();
+    if (tabName === 'consumable') { renderConsumableTable(); loadConsumableSelects(); renderTransactionTable(); }
+    if (tabName === 'reports') showReportOptions();
+}
+
+function refreshUI() {
+    updateDashboard();
+    renderMedicalTable();
+    renderConsumableTable();
+    renderTransactionTable();
+    loadConsumableSelects();
+    updateZoneStatistics();
+}
+
+function showLoading() { document.getElementById('loadingOverlay').style.display = 'flex'; }
+function hideLoading() { document.getElementById('loadingOverlay').style.display = 'none'; }
+
+function showAlert(alertId, message, type) {
+    const el = document.getElementById(alertId);
+    el.textContent = message;
+    el.className = 'alert alert-' + type + ' show';
+}
+
+function hideAlert(alertId) {
+    const el = document.getElementById(alertId);
+    el.classList.remove('show');
+    el.textContent = '';
+}
+
+// ==================== DASHBOARD ====================
+
+function updateDashboard() {
+    document.getElementById('totalAssets').textContent = medicalAssets.length;
+    document.getElementById('totalConsumable').textContent = consumableItems.length;
+    let low = 0, out = 0;
+    consumableItems.forEach(i => {
+        const s = i.currentStock || 0, m = i.minStock || 0;
+        if (s <= 0) out++;
+        else if (s <= m) low++;
+    });
+    document.getElementById('lowStockCount').textContent = low;
+    document.getElementById('outOfStockCount').textContent = out;
+    updateCategoryChart();
+    updateConsumableCategoryChart();
+    updateLowStockAlert();
+    updateRecentActivities();
+    updateZoneStatistics();
+}
+
+function updateCategoryChart() {
+    const container = document.getElementById('categoryChart');
+    const cat = {};
+    medicalAssets.forEach(a => { const c = a.category || 'Lain-lain'; cat[c] = (cat[c] || 0) + 1; });
+    let html = '<div style="display:flex;flex-direction:column;gap:10px;">';
+    const total = medicalAssets.length || 1;
+    for (const [c, count] of Object.entries(cat)) {
+        const pct = (count / total * 100).toFixed(1);
+        html += `<div><div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span>${c}</span><span>${count} (${pct}%)</span></div><div style="height:10px;background:#e9ecef;border-radius:5px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:#3498db;border-radius:5px;"></div></div></div>`;
+    }
+    if (medicalAssets.length === 0) html = '<div style="padding:20px;text-align:center;color:#6c757d;">Tiada data aset perubatan</div>';
+    container.innerHTML = html;
+}
+
+function updateConsumableCategoryChart() {
+    const container = document.getElementById('consumableCategoryChart');
+    const cat = {};
+    consumableItems.forEach(i => { const c = i.category || 'Lain-lain'; cat[c] = (cat[c] || 0) + 1; });
+    let html = '<div style="display:flex;flex-direction:column;gap:10px;">';
+    const total = consumableItems.length || 1;
+    for (const [c, count] of Object.entries(cat)) {
+        const pct = (count / total * 100).toFixed(1);
+        html += `<div><div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span>${c}</span><span>${count} (${pct}%)</span></div><div style="height:10px;background:#e9ecef;border-radius:5px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:#2ecc71;border-radius:5px;"></div></div></div>`;
+    }
+    if (consumableItems.length === 0) html = '<div style="padding:20px;text-align:center;color:#6c757d;">Tiada data consumable</div>';
+    container.innerHTML = html;
+}
+
+function updateLowStockAlert() {
+    const container = document.getElementById('lowStockAlert');
+    const low = consumableItems.filter(i => (i.currentStock || 0) <= (i.minStock || 0));
+    if (low.length === 0) { container.innerHTML = '<div style="padding:20px;text-align:center;color:#6c757d;">Tiada amaran stok rendah atau habis</div>'; return; }
+    let html = '<div style="display:flex;flex-direction:column;gap:10px;">';
+    low.forEach(i => {
+        const s = i.currentStock || 0, m = i.minStock || 0;
+        const isOut = s <= 0;
+        html += `<div style="padding:15px;background:${isOut ? '#f8d7da' : '#fff3cd'};border-radius:8px;border-left:4px solid ${isOut ? '#dc3545' : '#ffc107'};">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                <div><strong>${i.name}</strong> (${i.code})<div style="font-size:12px;color:#6c757d;">Lokasi: ${i.location}</div></div>
+                <div style="text-align:right;"><div>Stok Semasa: <strong style="color:${isOut ? '#dc3545' : '#856404'}">${s} ${i.unit}</strong></div><div style="font-size:12px;">Stok Minimum: ${m} ${i.unit}</div></div>
+            </div>
+            <button class="btn btn-sm btn-primary" onclick="showTab('consumable'); setTimeout(() => editConsumable('${i.id}'), 100)" style="margin-top:10px;">📦 Urus Stok</button>
+        </div>`;
+    });
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+function updateRecentActivities() {
+    const container = document.getElementById('recentActivities');
+    const recent = activities.slice(0, 10);
+    if (recent.length === 0) { container.innerHTML = '<div style="padding:20px;text-align:center;color:#6c757d;">Tiada aktiviti terkini</div>'; return; }
+    let html = '<div style="display:flex;flex-direction:column;gap:10px;">';
+    recent.forEach(a => {
+        const t = new Date(a.timestamp).toLocaleTimeString('ms-MY', {hour:'2-digit',minute:'2-digit'});
+        const d = new Date(a.timestamp).toLocaleDateString('ms-MY');
+        html += `<div style="padding:10px;background:#f8f9fa;border-radius:8px;border-left:4px solid #3498db;"><div style="font-size:12px;color:#6c757d;">${d} ${t}</div><div>${a.message}</div></div>`;
+    });
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+// ==================== ZONE STATISTICS ====================
+
+function updateZoneStatistics() {
+    const container = document.getElementById('zoneStatsContainer');
+    
+    const zones = [
+        'Triage', 'Red Zone', 'Yellow Zone Trauma', 'Procedure Room', 'Observation Bay',
+        'Pediarics&Obstetric (PeObs)', 'Yellow Zone Medical', 'CCARS', 'Green Zone',
+        'PRPA', 'CARE_Respi', 'CARE_Cardio', 'BER Room'
+    ];
+    
+    const categories = [
+        'Monitor Vital kritikal', 'Monitor Vital basic', 'Monitor Vital transport',
+        'Ventilator', 'Defibrillator', 'Infusion Pump', 'Syringe Pump', 'ECG Machine',
+        'Ultrasound', 'X-ray Mobile', 'Anesthesia Machine', 'Lain-lain'
+    ];
+    
+    const statuses = ['active', 'inactive', 'repair', 'Rosak'];
+    const statusLabels = {
+        'active': '✅ Aktif',
+        'inactive': '❌ Tidak Aktif',
+        'repair': '🔧 Baikpulih',
+        'Rosak': '⚠️ Rosak'
+    };
+    
+    let data = [];
+    let grandTotal = 0;
+    
+    zones.forEach(zone => {
+        const assetsInZone = medicalAssets.filter(a => a.currentLocation === zone);
+        if (assetsInZone.length > 0) {
+            const statusBreakdown = {};
+            statuses.forEach(s => { statusBreakdown[s] = assetsInZone.filter(a => a.status === s).length; });
+            const categoryBreakdown = {};
+            categories.forEach(cat => { categoryBreakdown[cat] = assetsInZone.filter(a => a.category === cat).length; });
+            const monitorBreakdown = {
+                'Fixed': assetsInZone.filter(a => a.monitorStatus === 'Fixed').length,
+                'Portable': assetsInZone.filter(a => a.monitorStatus === 'Portable').length,
+                'Transport': assetsInZone.filter(a => a.monitorStatus === 'Transport').length,
+                'Not Specified': assetsInZone.filter(a => !a.monitorStatus || a.monitorStatus === '').length
+            };
+            data.push({ name: zone, total: assetsInZone.length, status: statusBreakdown, categories: categoryBreakdown, monitor: monitorBreakdown, assets: assetsInZone });
+            grandTotal += assetsInZone.length;
+        }
+    });
+    
+    data.sort((a, b) => b.total - a.total);
+    
+    if (data.length === 0) {
+        container.innerHTML = `
+            <div style="padding:40px;text-align:center;color:#6c757d;background:#f8f9fa;border-radius:10px;grid-column:1/-1;">
+                <div style="font-size:48px;margin-bottom:10px;">📊</div>
+                <h4>Tiada Data Aset</h4>
+                <p style="font-size:14px;">Belum ada peralatan perubatan yang didaftarkan dalam sistem.</p>
+                <button class="btn btn-primary" onclick="showTab('medical')" style="margin-top:10px;">➕ Daftar Aset Pertama</button>
+            </div>
+        `;
+        return;
+    }
+    
+    let html = `<div style="grid-column:1/-1;margin-bottom:15px;padding:15px;background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);border-radius:10px;color:white;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+                <h3 style="margin:0;">📍 Ringkasan Aset Mengikut Zon</h3>
+                <p style="margin:5px 0 0;opacity:0.9;font-size:14px;">Jumlah Aset: <strong>${grandTotal}</strong> | Zon Aktif: <strong>${data.length}</strong></p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <span style="background:rgba(255,255,255,0.2);padding:5px 12px;border-radius:20px;font-size:12px;">✅ Aktif: ${medicalAssets.filter(a => a.status === 'active').length}</span>
+                <span style="background:rgba(255,255,255,0.2);padding:5px 12px;border-radius:20px;font-size:12px;">🔧 Baikpulih: ${medicalAssets.filter(a => a.status === 'repair').length}</span>
+                <span style="background:rgba(255,255,255,0.2);padding:5px 12px;border-radius:20px;font-size:12px;">⚠️ Rosak: ${medicalAssets.filter(a => a.status === 'Rosak').length}</span>
+            </div>
+        </div>
+    </div>`;
+    
+    data.forEach(zone => {
+        const activePct = zone.total > 0 ? Math.round((zone.status.active / zone.total) * 100) : 0;
+        const sortedCategories = Object.entries(zone.categories)
+            .filter(([_, count]) => count > 0)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 5);
+        const monitorItems = [];
+        if (zone.monitor.Fixed > 0) monitorItems.push(`Fixed: ${zone.monitor.Fixed}`);
+        if (zone.monitor.Portable > 0) monitorItems.push(`Portable: ${zone.monitor.Portable}`);
+        if (zone.monitor.Transport > 0) monitorItems.push(`Transport: ${zone.monitor.Transport}`);
+        if (zone.monitor['Not Specified'] > 0) monitorItems.push(`Not Specified: ${zone.monitor['Not Specified']}`);
+        
+        html += `
+        <div class="zone-card">
+            <div class="zone-header">
+                <span>📍 ${zone.name}</span>
+                <span class="zone-total">${zone.total} aset</span>
+            </div>
+            <div class="zone-body">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #f0f0f0;">
+                    ${zone.status.active > 0 ? `<span class="status-badge status-active">✅ Aktif: ${zone.status.active}</span>` : ''}
+                    ${zone.status.repair > 0 ? `<span class="status-badge status-repair">🔧 Baikpulih: ${zone.status.repair}</span>` : ''}
+                    ${zone.status.Rosak > 0 ? `<span class="status-badge status-rosak">⚠️ Rosak: ${zone.status.Rosak}</span>` : ''}
+                    ${zone.status.inactive > 0 ? `<span class="status-badge status-inactive">❌ Tidak Aktif: ${zone.status.inactive}</span>` : ''}
+                </div>
+                <div style="margin-bottom:10px;">
+                    <div style="font-size:12px;color:#6c757d;font-weight:600;margin-bottom:5px;">📊 Kategori:</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                        ${sortedCategories.map(([cat, count]) => `
+                            <span style="background:#e9ecef;padding:2px 10px;border-radius:12px;font-size:11px;color:#495057;">
+                                ${cat}: ${count}
+                            </span>
+                        `).join('')}
+                        ${sortedCategories.length === 0 ? '<span style="font-size:11px;color:#6c757d;">Tiada kategori</span>' : ''}
+                        ${Object.keys(zone.categories).filter(c => zone.categories[c] > 0).length > 5 ? 
+                            `<span style="background:#dee2e6;padding:2px 10px;border-radius:12px;font-size:11px;color:#6c757d;">+${Object.keys(zone.categories).filter(c => zone.categories[c] > 0).length - 5} lagi</span>` : ''}
+                    </div>
+                </div>
+                <div style="margin-bottom:5px;">
+                    <div style="font-size:12px;color:#6c757d;font-weight:600;margin-bottom:5px;">🖥️ Status Monitor:</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                        ${zone.monitor.Fixed > 0 ? `<span class="badge badge-fixed" style="padding:2px 10px;border-radius:12px;font-size:11px;">Fixed: ${zone.monitor.Fixed}</span>` : ''}
+                        ${zone.monitor.Portable > 0 ? `<span class="badge badge-portable" style="padding:2px 10px;border-radius:12px;font-size:11px;">Portable: ${zone.monitor.Portable}</span>` : ''}
+                        ${zone.monitor.Transport > 0 ? `<span class="badge badge-transport" style="padding:2px 10px;border-radius:12px;font-size:11px;">Transport: ${zone.monitor.Transport}</span>` : ''}
+                        ${zone.monitor['Not Specified'] > 0 ? `<span style="background:#dee2e6;padding:2px 10px;border-radius:12px;font-size:11px;color:#6c757d;">Not Specified: ${zone.monitor['Not Specified']}</span>` : ''}
+                        ${monitorItems.length === 0 ? '<span style="font-size:11px;color:#6c757d;">Tiada status monitor</span>' : ''}
+                    </div>
+                </div>
+            </div>
+            <div class="zone-footer">
+                Peratusan Aktif: <strong style="color:${activePct >= 80 ? '#28a745' : (activePct >= 50 ? '#ffc107' : '#dc3545')};">${activePct}%</strong>
+                ${zone.status.Rosak > 0 ? ` | ⚠️ ${zone.status.Rosak} aset rosak perlu tindakan` : ''}
+                <button class="btn btn-sm btn-info" onclick="filterAssetsByZone('${zone.name}')">👁️ Lihat</button>
+            </div>
+        </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+function filterAssetsByZone(zoneName) {
+    const tabs = document.querySelectorAll('.tab');
+    for (let tab of tabs) {
+        if (tab.textContent.includes('Peralatan Perubatan')) {
+            tab.click();
+            break;
+        }
+    }
+    const searchInput = document.getElementById('searchMedical');
+    if (searchInput) {
+        searchInput.value = zoneName;
+        currentMedicalFilter = 'all';
+        document.querySelectorAll('.filter-buttons .btn-sm').forEach(btn => {
+            btn.classList.remove('active');
+            btn.style.opacity = '0.7';
+            btn.style.transform = 'scale(1)';
+        });
+        const allBtn = document.querySelector('.filter-buttons .btn-sm:first-child');
+        if (allBtn) {
+            allBtn.classList.add('active');
+            allBtn.style.opacity = '1';
+            allBtn.style.transform = 'scale(1.05)';
+        }
+        searchMedicalAssets();
+        setTimeout(() => {
+            document.querySelector('.table-container').scrollIntoView({ behavior: 'smooth' });
+        }, 200);
+    }
+}
+
+// ==================== VALIDATION ====================
+
+function checkAssetSerial() {
+    const serial = document.getElementById('assetSerial').value.trim();
+    clearError('assetSerial');
+    if (!serial) return true;
+    if (editingAssetId) { const e = medicalAssets.find(a => a.id === editingAssetId); if (e && e.assetSerial === serial) return true; }
+    if (medicalAssets.some(a => a.assetSerial === serial)) { showError('assetSerial', '⚠️ No. Siri Aset ini sudah wujud!'); return false; }
+    return true;
+}
+
+function checkConsumableCode() {
+    const code = document.getElementById('consumableCode').value.trim();
+    clearError('consumableCode');
+    if (!code) return true;
+    if (editingConsumableId) { const e = consumableItems.find(i => i.id === editingConsumableId); if (e && e.code === code) return true; }
+    if (consumableItems.some(i => i.code === code)) { showError('consumableCode', '⚠️ Kod Consumable ini sudah wujud!'); return false; }
+    return true;
+}
+
+function showError(fieldId, message) {
+    const err = document.getElementById(fieldId + 'Error');
+    err.textContent = message;
+    err.classList.add('show');
+    document.getElementById(fieldId).closest('.form-group').classList.add('error');
+}
+
+function clearError(fieldId) {
+    const err = document.getElementById(fieldId + 'Error');
+    err.textContent = '';
+    err.classList.remove('show');
+    const el = document.getElementById(fieldId);
+    if (el && el.closest) el.closest('.form-group').classList.remove('error');
+}
+
+function clearErrors() {
+    document.querySelectorAll('.error-message').forEach(el => { el.textContent = ''; el.classList.remove('show'); });
+    document.querySelectorAll('.form-group').forEach(el => el.classList.remove('error'));
+}
+
+function validateMedicalForm() {
+    let valid = true;
+    clearErrors();
+    hideAlert('medicalAlert');
+    ['assetSerial', 'assetCategory', 'assetName', 'assetBrand', 'assetModel', 'currentLocation', 'assetStatus'].forEach(f => {
+        const el = document.getElementById(f);
+        if (!el || !el.value.trim()) { showError(f, '⚠️ Ruangan ini diperlukan!'); valid = false; }
+    });
+    if (!checkAssetSerial()) valid = false;
+    if (!valid) showAlert('medicalAlert', 'Sila betulkan kesalahan dalam borang sebelum menyimpan.', 'danger');
+    return valid;
+}
+
+function validateConsumableForm() {
+    let valid = true;
+    clearErrors();
+    hideAlert('consumableAlert');
+    ['consumableCode', 'consumableName', 'consumableCategory', 'consumableUnit', 'consumableLocation', 'consumableMinStock'].forEach(f => {
+        const el = document.getElementById(f);
+        if (!el || !el.value.trim()) { showError(f, '⚠️ Ruangan ini diperlukan!'); valid = false; }
+    });
+    if (!checkConsumableCode()) valid = false;
+    if (!valid) showAlert('consumableAlert', 'Sila betulkan kesalahan dalam borang sebelum menyimpan.', 'danger');
+    return valid;
+}
+
+// ==================== MEDICAL ASSETS CRUD ====================
+
+function saveMedicalAsset() {
+    if (!checkAssetSerial()) { showAlert('medicalAlert', '⚠️ No. Siri Aset sudah wujud!', 'danger'); return; }
+    const images = processImagesForStorage();
+    const asset = {
+        id: 'MED' + ((counters.medicalAssetCounter || 1000)).toString().padStart(6, '0'),
+        assetSerial: document.getElementById('assetSerial').value.trim(),
+        category: document.getElementById('assetCategory').value,
+        name: document.getElementById('assetName').value.trim(),
+        brand: document.getElementById('assetBrand').value.trim(),
+        model: document.getElementById('assetModel').value.trim(),
+        currentLocation: document.getElementById('currentLocation').value,
+        status: document.getElementById('assetStatus').value,
+        ppmDate: document.getElementById('ppmDate').value,
+        nextPPMDate: document.getElementById('nextPPMDate').value,
+        monitorStatus: document.getElementById('monitorStatus').value || null,
+        specifications: document.getElementById('specifications').value.trim(),
+        accessories: document.getElementById('accessories').value.trim(),
+        notes: document.getElementById('assetNotes').value.trim(),
+        images: images,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        createdBy: 'admin'
+    };
+    medicalAssets.push(asset);
+    counters.medicalAssetCounter = (counters.medicalAssetCounter || 1000) + 1;
+    addActivity(`Peralatan perubatan ditambah: ${asset.name} (${asset.assetSerial})`);
+    showAlert('medicalAlert', '✅ Aset berjaya disimpan!', 'success');
+    clearMedicalForm();
+    renderMedicalTable();
+    updateDashboard();
+    if (autoSyncEnabled) setTimeout(() => syncData(), 500);
+    setTimeout(() => hideAlert('medicalAlert'), 3000);
+}
+
+function updateMedicalAsset() {
+    if (!editingAssetId) return;
+    if (!checkAssetSerial()) { showAlert('medicalAlert', '⚠️ No. Siri Aset sudah wujud!', 'danger'); return; }
+    const idx = medicalAssets.findIndex(a => a.id === editingAssetId);
+    if (idx === -1) return;
+    const images = processImagesForStorage();
+    medicalAssets[idx] = {
+        ...medicalAssets[idx],
+        assetSerial: document.getElementById('assetSerial').value.trim(),
+        category: document.getElementById('assetCategory').value,
+        name: document.getElementById('assetName').value.trim(),
+        brand: document.getElementById('assetBrand').value.trim(),
+        model: document.getElementById('assetModel').value.trim(),
+        currentLocation: document.getElementById('currentLocation').value,
+        status: document.getElementById('assetStatus').value,
+        ppmDate: document.getElementById('ppmDate').value,
+        nextPPMDate: document.getElementById('nextPPMDate').value,
+        monitorStatus: document.getElementById('monitorStatus').value || null,
+        specifications: document.getElementById('specifications').value.trim(),
+        accessories: document.getElementById('accessories').value.trim(),
+        notes: document.getElementById('assetNotes').value.trim(),
+        images: images,
+        updatedAt: new Date().toISOString()
+    };
+    addActivity(`Peralatan perubatan dikemaskini: ${medicalAssets[idx].name} (${medicalAssets[idx].assetSerial})`);
+    showAlert('medicalAlert', '✅ Aset berjaya dikemaskini!', 'success');
+    clearMedicalForm();
+    renderMedicalTable();
+    updateDashboard();
+    editingAssetId = null;
+    document.querySelector('#medicalForm button[type="submit"]').textContent = '💾 Simpan Aset';
+    if (autoSyncEnabled) setTimeout(() => syncData(), 500);
+    setTimeout(() => hideAlert('medicalAlert'), 3000);
+}
+
+function editMedicalAsset(assetId) {
+    const asset = medicalAssets.find(a => a.id === assetId);
+    if (!asset) return;
+    editingAssetId = assetId;
+    document.getElementById('assetSerial').value = asset.assetSerial;
+    document.getElementById('assetCategory').value = asset.category;
+    document.getElementById('assetName').value = asset.name;
+    document.getElementById('assetBrand').value = asset.brand;
+    document.getElementById('assetModel').value = asset.model;
+    document.getElementById('currentLocation').value = asset.currentLocation;
+    document.getElementById('assetStatus').value = asset.status;
+    document.getElementById('ppmDate').value = asset.ppmDate || '';
+    document.getElementById('nextPPMDate').value = asset.nextPPMDate || '';
+    document.getElementById('monitorStatus').value = asset.monitorStatus || '';
+    document.getElementById('specifications').value = asset.specifications || '';
+    document.getElementById('accessories').value = asset.accessories || '';
+    document.getElementById('assetNotes').value = asset.notes || '';
+    if (asset.images && asset.images.length) loadAssetImages(asset.images);
+    else clearUploadedImages();
+    document.querySelector('#medicalForm button[type="submit"]').textContent = '✏️ Kemaskini Aset';
+    clearErrors();
+    hideAlert('medicalAlert');
+    document.getElementById('medicalForm').scrollIntoView({ behavior: 'smooth' });
+}
+
+function deleteMedicalAsset(assetId) {
+    if (!confirm('⚠️ Adakah anda pasti ingin menghapuskan aset ini?\n\nTindakan ini tidak boleh dibatalkan.')) return;
+    const idx = medicalAssets.findIndex(a => a.id === assetId);
+    if (idx === -1) return;
+    const deleted = medicalAssets[idx];
+    medicalAssets.splice(idx, 1);
+    addActivity(`Peralatan perubatan dihapuskan: ${deleted.name} (${deleted.assetSerial})`);
+    renderMedicalTable();
+    updateDashboard();
+    if (autoSyncEnabled) setTimeout(() => syncData(), 500);
+    alert('🗑️ Aset berjaya dihapuskan!');
+}
+
+function clearMedicalForm() {
+    document.getElementById('medicalForm').reset();
+    document.getElementById('ppmDate').value = new Date().toISOString().split('T')[0];
+    document.getElementById('monitorStatus').value = '';
+    editingAssetId = null;
+    document.querySelector('#medicalForm button[type="submit"]').textContent = '💾 Simpan Aset';
+    clearUploadedImages();
+    clearErrors();
+    hideAlert('medicalAlert');
+}
+
+// ==================== MEDICAL TABLE WITH FILTER ====================
+
+function filterMedicalByStatus(status, event) {
+    currentMedicalFilter = status;
+    const buttons = document.querySelectorAll('.filter-buttons .btn-sm');
+    buttons.forEach(btn => {
+        btn.classList.remove('active');
+        btn.style.opacity = '0.7';
+        btn.style.transform = 'scale(1)';
+    });
+    if (event && event.target) {
+        event.target.classList.add('active');
+        event.target.style.opacity = '1';
+        event.target.style.transform = 'scale(1.05)';
+    } else {
+        buttons.forEach(btn => {
+            const text = btn.textContent.trim();
+            if ((status === 'all' && text.includes('Semua')) ||
+                (status === 'active' && text.includes('Aktif')) ||
+                (status === 'repair' && text.includes('Baikpulih')) ||
+                (status === 'Rosak' && text.includes('Rosak')) ||
+                (status === 'inactive' && text.includes('Tidak Aktif'))) {
+                btn.classList.add('active');
+                btn.style.opacity = '1';
+                btn.style.transform = 'scale(1.05)';
+            }
+        });
+    }
+    searchMedicalAssets();
+}
+
+function searchMedicalAssets() {
+    const term = document.getElementById('searchMedical').value.toLowerCase();
+    const tbody = document.getElementById('medicalTableBody');
+    let filtered = medicalAssets;
+    
+    if (currentMedicalFilter !== 'all') {
+        filtered = filtered.filter(a => a.status === currentMedicalFilter);
+    }
+    
+    if (term) {
+        filtered = filtered.filter(a => 
+            a.assetSerial.toLowerCase().includes(term) || 
+            a.name.toLowerCase().includes(term) || 
+            a.brand.toLowerCase().includes(term) || 
+            a.model.toLowerCase().includes(term) || 
+            (a.currentLocation && a.currentLocation.toLowerCase().includes(term))
+        );
+    }
+    
+    document.getElementById('filteredCount').textContent = filtered.length;
+    
+    if (filtered.length === 0) { 
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px;color:#6c757d;">
+            <div style="font-size:48px;margin-bottom:10px;">🔍</div>
+            <h4>Tiada rekod aset</h4>
+            <p style="font-size:12px;">${term ? 'Carian tidak dijumpai' : 'Tiada aset dalam kategori ini'}</p>
+        </td></tr>`; 
+        return; 
+    }
+    
+    tbody.innerHTML = filtered.map(a => {
+        const statusBadge = a.status === 'active' ? 'badge-good' : (a.status === 'inactive' ? 'badge-poor' : 'badge-warning');
+        let monitorDisplay = '-';
+        if (a.monitorStatus) {
+            const monitorClass = a.monitorStatus === 'Fixed' ? 'badge-fixed' : (a.monitorStatus === 'Portable' ? 'badge-portable' : 'badge-transport');
+            monitorDisplay = `<span class="badge ${monitorClass}">${a.monitorStatus}</span>`;
+        }
+        const imgCount = a.images ? a.images.length : 0;
+        const imgBadge = imgCount > 0 ? `<span class="badge badge-info" style="margin-left:5px;">📸 ${imgCount}</span>` : '';
+        const ppmDate = a.ppmDate ? new Date(a.ppmDate).toLocaleDateString('ms-MY') : '-';
+        const nextPPM = a.nextPPMDate ? new Date(a.nextPPMDate).toLocaleDateString('ms-MY') : '-';
+        return `<tr><td><strong>${a.assetSerial}</strong>${imgBadge}</td><td>${a.name}</td><td>${monitorDisplay}</td><td>${a.currentLocation}</td><td><span class="badge ${statusBadge}">${a.status}</span></td><td>${ppmDate}</td><td>${nextPPM}</td><td class="action-buttons"><button class="btn btn-sm btn-info" onclick="viewAssetDetails('${a.id}')">👁️ Lihat</button><button class="btn btn-sm btn-warning" onclick="editMedicalAsset('${a.id}')">✏️ Edit</button><button class="btn btn-sm btn-danger" onclick="deleteMedicalAsset('${a.id}')">🗑️ Hapus</button></td></tr>`;
+    }).join('');
+}
+
+function renderMedicalTable() { 
+    currentMedicalFilter = 'all';
+    document.querySelectorAll('.filter-buttons .btn-sm').forEach(btn => {
+        btn.classList.remove('active');
+        btn.style.opacity = '0.7';
+        btn.style.transform = 'scale(1)';
+    });
+    const allBtn = document.querySelector('.filter-buttons .btn-sm:first-child');
+    if (allBtn) {
+        allBtn.classList.add('active');
+        allBtn.style.opacity = '1';
+        allBtn.style.transform = 'scale(1.05)';
+    }
+    searchMedicalAssets(); 
+}
+
+function viewAssetDetails(assetId) {
+    const asset = medicalAssets.find(a => a.id === assetId);
+    if (!asset) return;
+    let monitorDisplay = asset.monitorStatus || '-';
+    const imageSection = asset.images && asset.images.length ?
+        `<div style="margin-top:20px;"><h4>📸 Gambar Peralatan (${asset.images.length})</h4><div class="image-preview-container">${asset.images.map((img, idx) => `<div class="image-preview-item"><img src="${img.data}" onclick="viewAssetImage('${assetId}',${idx})"><div class="image-preview-name">${img.name}</div></div>`).join('')}</div></div>` :
+        '<div style="margin-top:20px;color:#6c757d;text-align:center;">Tiada gambar</div>';
+    document.getElementById('assetModalBody').innerHTML = `
+        <div class="grid-2"><div><h4>Maklumat Aset</h4><p><strong>No. Siri:</strong> ${asset.assetSerial}</p><p><strong>Nama:</strong> ${asset.name}</p><p><strong>Jenama/Model:</strong> ${asset.brand} ${asset.model}</p><p><strong>Kategori:</strong> ${asset.category}</p>${asset.monitorStatus ? `<p><strong>Status Monitor:</strong> ${monitorDisplay}</p>` : ''}</div><div><h4>Status & Lokasi</h4><p><strong>Status:</strong> ${asset.status}</p><p><strong>Lokasi:</strong> ${asset.currentLocation}</p><p><strong>Tarikh PPM:</strong> ${asset.ppmDate ? new Date(asset.ppmDate).toLocaleDateString('ms-MY') : '-'}</p><p><strong>Next PPM:</strong> ${asset.nextPPMDate ? new Date(asset.nextPPMDate).toLocaleDateString('ms-MY') : '-'}</p></div></div>
+        ${imageSection}
+        <div style="margin-top:20px;"><h4>Spesifikasi</h4><p>${asset.specifications || 'Tiada spesifikasi'}</p></div>
+        <div style="margin-top:20px;"><h4>Aksesori</h4><p>${asset.accessories || 'Tiada aksesori'}</p></div>
+        <div class="action-buttons" style="margin-top:30px;"><button class="btn btn-primary" onclick="printAssetLabel('${asset.id}')">🏷️ Cetak Label</button><button class="btn btn-info" onclick="generateQRCodeForAsset('${asset.id}')">🔲 Jana QR</button></div>
+    `;
+    document.getElementById('assetModal').style.display = 'flex';
+}
+
+function viewAssetImage(assetId, idx) {
+    const asset = medicalAssets.find(a => a.id === assetId);
+    if (asset && asset.images) {
+        currentAssetImages = asset.images;
+        currentImageViewerIndex = idx;
+        document.getElementById('viewerImage').src = currentAssetImages[idx].data;
+        document.getElementById('imageCounter').textContent = `${idx+1}/${currentAssetImages.length}`;
+        document.getElementById('imageViewerModal').style.display = 'flex';
+    }
+}
+
+function closeModal() { document.getElementById('assetModal').style.display = 'none'; }
+
+// ==================== CONSUMABLE CRUD ====================
+
+function saveConsumable() {
+    if (!checkConsumableCode()) { showAlert('consumableAlert', '⚠️ Kod Consumable sudah wujud!', 'danger'); return; }
+    const item = {
+        id: 'CON' + ((counters.consumableCounter || 3000)).toString().padStart(6, '0'),
+        code: document.getElementById('consumableCode').value.trim(),
+        name: document.getElementById('consumableName').value.trim(),
+        category: document.getElementById('consumableCategory').value,
+        unit: document.getElementById('consumableUnit').value,
+        location: document.getElementById('consumableLocation').value,
+        minStock: parseInt(document.getElementById('consumableMinStock').value) || 0,
+        currentStock: parseInt(document.getElementById('consumableCurrentStock').value) || 0,
+        price: parseFloat(document.getElementById('consumablePrice').value) || 0,
+        lastReceived: document.getElementById('consumableLastReceived').value || null,
+        supplier: document.getElementById('consumableSupplier').value.trim(),
+        notes: document.getElementById('consumableNotes').value.trim(),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        createdBy: 'admin'
+    };
+    consumableItems.push(item);
+    counters.consumableCounter = (counters.consumableCounter || 3000) + 1;
+    addActivity(`Consumable ditambah: ${item.name} (${item.code})`);
+    showAlert('consumableAlert', '✅ Consumable berjaya disimpan!', 'success');
+    clearConsumableForm();
+    renderConsumableTable();
+    loadConsumableSelects();
+    updateDashboard();
+    if (autoSyncEnabled) setTimeout(() => syncData(), 500);
+    setTimeout(() => hideAlert('consumableAlert'), 3000);
+}
+
+function updateConsumable() {
+    if (!editingConsumableId) return;
+    if (!checkConsumableCode()) { showAlert('consumableAlert', '⚠️ Kod Consumable sudah wujud!', 'danger'); return; }
+    const idx = consumableItems.findIndex(i => i.id === editingConsumableId);
+    if (idx === -1) return;
+    consumableItems[idx] = {
+        ...consumableItems[idx],
+        code: document.getElementById('consumableCode').value.trim(),
+        name: document.getElementById('consumableName').value.trim(),
+        category: document.getElementById('consumableCategory').value,
+        unit: document.getElementById('consumableUnit').value,
+        location: document.getElementById('consumableLocation').value,
+        minStock: parseInt(document.getElementById('consumableMinStock').value) || 0,
+        currentStock: parseInt(document.getElementById('consumableCurrentStock').value) || 0,
+        price: parseFloat(document.getElementById('consumablePrice').value) || 0,
+        lastReceived: document.getElementById('consumableLastReceived').value || null,
+        supplier: document.getElementById('consumableSupplier').value.trim(),
+        notes: document.getElementById('consumableNotes').value.trim(),
+        updatedAt: new Date().toISOString()
+    };
+    addActivity(`Consumable dikemaskini: ${consumableItems[idx].name} (${consumableItems[idx].code})`);
+    showAlert('consumableAlert', '✅ Consumable berjaya dikemaskini!', 'success');
+    clearConsumableForm();
+    renderConsumableTable();
+    loadConsumableSelects();
+    updateDashboard();
+    editingConsumableId = null;
+    document.querySelector('#consumableForm button[type="submit"]').textContent = '💾 Simpan Consumable';
+    if (autoSyncEnabled) setTimeout(() => syncData(), 500);
+    setTimeout(() => hideAlert('consumableAlert'), 3000);
+}
+
+function editConsumable(id) {
+    const item = consumableItems.find(i => i.id === id);
+    if (!item) return;
+    editingConsumableId = id;
+    document.getElementById('consumableCode').value = item.code;
+    document.getElementById('consumableName').value = item.name;
+    document.getElementById('consumableCategory').value = item.category;
+    document.getElementById('consumableUnit').value = item.unit;
+    document.getElementById('consumableLocation').value = item.location;
+    document.getElementById('consumableMinStock').value = item.minStock;
+    document.getElementById('consumableCurrentStock').value = item.currentStock;
+    document.getElementById('consumablePrice').value = item.price;
+    document.getElementById('consumableLastReceived').value = item.lastReceived || '';
+    document.getElementById('consumableSupplier').value = item.supplier || '';
+    document.getElementById('consumableNotes').value = item.notes || '';
+    document.querySelector('#consumableForm button[type="submit"]').textContent = '✏️ Kemaskini Consumable';
+    clearErrors();
+    hideAlert('consumableAlert');
+    document.getElementById('consumableForm').scrollIntoView({ behavior: 'smooth' });
+}
+
+function deleteConsumable(id) {
+    if (!confirm('⚠️ Adakah anda pasti ingin menghapuskan consumable ini?\n\nTindakan ini akan memadam semua rekod transaksi berkaitan.')) return;
+    const idx = consumableItems.findIndex(i => i.id === id);
+    if (idx === -1) return;
+    const deleted = consumableItems[idx];
+    consumableItems.splice(idx, 1);
+    consumableTransactions = consumableTransactions.filter(t => t.consumableId !== id);
+    addActivity(`Consumable dihapuskan: ${deleted.name} (${deleted.code})`);
+    renderConsumableTable();
+    renderTransactionTable();
+    loadConsumableSelects();
+    updateDashboard();
+    if (autoSyncEnabled) setTimeout(() => syncData(), 500);
+    alert('🗑️ Consumable berjaya dihapuskan!');
+}
+
+function clearConsumableForm() {
+    document.getElementById('consumableForm').reset();
+    document.getElementById('consumableLastReceived').value = new Date().toISOString().split('T')[0];
+    document.getElementById('consumableMinStock').value = '10';
+    document.getElementById('consumableCurrentStock').value = '0';
+    document.getElementById('consumablePrice').value = '0';
+    editingConsumableId = null;
+    document.querySelector('#consumableForm button[type="submit"]').textContent = '💾 Simpan Consumable';
+    clearErrors();
+    hideAlert('consumableAlert');
+}
+
+function searchConsumable() {
+    const term = document.getElementById('searchConsumable').value.toLowerCase();
+    const tbody = document.getElementById('consumableTableBody');
+    let filtered = consumableItems;
+    if (term) filtered = consumableItems.filter(i => i.code.toLowerCase().includes(term) || i.name.toLowerCase().includes(term) || i.category.toLowerCase().includes(term) || i.location.toLowerCase().includes(term));
+    if (filtered.length === 0) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:40px;">Tiada rekod consumable</td></tr>'; return; }
+    tbody.innerHTML = filtered.map(i => {
+        const s = i.currentStock || 0, m = i.minStock || 0;
+        let status = '', cls = '';
+        if (s <= 0) { status = '<span class="badge badge-poor">Habis</span>'; cls = 'stock-out'; }
+        else if (s <= m) { status = '<span class="badge badge-warning">Stok Rendah</span>'; cls = 'stock-low'; }
+        else status = '<span class="badge badge-good">Mencukupi</span>';
+        return `<tr class="${cls}"><td><strong>${i.code}</strong></td><td>${i.name}</td><td>${i.category}</td><td>${i.location}</td><td><strong style="font-size:16px;">${s}</strong></td><td>${i.unit}</td><td>${status}</td><td class="action-buttons"><button class="btn btn-sm btn-info" onclick="viewConsumableDetails('${i.id}')">👁️ Lihat</button><button class="btn btn-sm btn-warning" onclick="editConsumable('${i.id}')">✏️ Edit</button><button class="btn btn-sm btn-danger" onclick="deleteConsumable('${i.id}')">🗑️ Hapus</button></td></tr>`;
+    }).join('');
+}
+
+function renderConsumableTable() { searchConsumable(); }
+
+function viewConsumableDetails(id) {
+    const item = consumableItems.find(i => i.id === id);
+    if (!item) return;
+    const received = consumableTransactions.filter(t => t.consumableId === id && t.type === 'receive').reduce((s, t) => s + t.quantity, 0);
+    const issued = consumableTransactions.filter(t => t.consumableId === id && t.type === 'issue').reduce((s, t) => s + t.quantity, 0);
+    document.getElementById('consumableModalBody').innerHTML = `
+        <div class="grid-2"><div><h4>Maklumat Consumable</h4><p><strong>Kod:</strong> ${item.code}</p><p><strong>Nama:</strong> ${item.name}</p><p><strong>Kategori:</strong> ${item.category}</p><p><strong>Unit:</strong> ${item.unit}</p></div><div><h4>Stok & Lokasi</h4><p><strong>Lokasi:</strong> ${item.location}</p><p><strong>Stok Semasa:</strong> <strong style="font-size:20px;color:${item.currentStock <= item.minStock ? '#dc3545' : '#28a745'}">${item.currentStock} ${item.unit}</strong></p><p><strong>Stok Minimum:</strong> ${item.minStock} ${item.unit}</p></div></div>
+        <div style="margin-top:20px;"><h4>Ringkasan Transaksi</h4><div class="grid-3"><div style="background:#d4edda;padding:10px;border-radius:8px;text-align:center;"><strong>Jumlah Terima</strong><br><span style="font-size:24px;">${received}</span> ${item.unit}</div><div style="background:#f8d7da;padding:10px;border-radius:8px;text-align:center;"><strong>Jumlah Keluar</strong><br><span style="font-size:24px;">${issued}</span> ${item.unit}</div><div style="background:#cce5ff;padding:10px;border-radius:8px;text-align:center;"><strong>Nilai Stok</strong><br><span style="font-size:18px;">RM ${(item.currentStock * (item.price || 0)).toFixed(2)}</span></div></div></div>
+        <div style="margin-top:20px;"><h4>Maklumat Lain</h4><p><strong>Harga Seunit:</strong> RM ${(item.price || 0).toFixed(2)}</p><p><strong>Pembekal:</strong> ${item.supplier || '-'}</p><p><strong>Tarikh Terima:</strong> ${item.lastReceived ? new Date(item.lastReceived).toLocaleDateString('ms-MY') : '-'}</p><p><strong>Nota:</strong> ${item.notes || '-'}</p></div>
+        <div class="action-buttons" style="margin-top:30px;"><button class="btn btn-warning" onclick="editConsumable('${item.id}');closeConsumableModal();">✏️ Edit</button><button class="btn btn-success" onclick="showTab('consumable');setTimeout(()=>document.getElementById('receiveConsumable').value='${item.id}',100);closeConsumableModal();">📥 Rekod Terima</button><button class="btn btn-warning" onclick="showTab('consumable');setTimeout(()=>document.getElementById('issueConsumable').value='${item.id}',100);closeConsumableModal();">📤 Rekod Keluar</button></div>
+    `;
+    document.getElementById('consumableModal').style.display = 'flex';
+}
+
+function closeConsumableModal() { document.getElementById('consumableModal').style.display = 'none'; }
+
+// ==================== TRANSACTIONS ====================
+
+function loadConsumableSelects() {
+    const receive = document.getElementById('receiveConsumable');
+    const issue = document.getElementById('issueConsumable');
+    const opts = '<option value="">Pilih Consumable</option>' + consumableItems.map(i => `<option value="${i.id}">${i.code} - ${i.name} (Stok: ${i.currentStock || 0} ${i.unit})</option>`).join('');
+    if (receive) receive.innerHTML = opts;
+    if (issue) issue.innerHTML = opts;
+}
+
+function receiveConsumable() {
+    const id = document.getElementById('receiveConsumable').value;
+    const qty = parseInt(document.getElementById('receiveQuantity').value);
+    const date = document.getElementById('receiveDate').value;
+    const note = document.getElementById('receiveNote').value;
+    if (!id || !qty || qty <= 0) { alert('Sila pilih consumable dan masukkan jumlah yang sah!'); return; }
+    const idx = consumableItems.findIndex(i => i.id === id);
+    if (idx === -1) { alert('Consumable tidak ditemui!'); return; }
+    consumableItems[idx].currentStock += qty;
+    consumableItems[idx].lastReceived = date;
+    consumableItems[idx].updatedAt = new Date().toISOString();
+    consumableTransactions.unshift({ id: 'TXN' + Date.now(), consumableId: id, type: 'receive', quantity: qty, date: date, note: note || 'Penerimaan stok', destination: null, createdBy: 'admin', createdAt: new Date().toISOString() });
+    addActivity(`Penerimaan stok: ${consumableItems[idx].name} (+${qty} ${consumableItems[idx].unit})`);
+    document.getElementById('receiveForm').reset();
+    document.getElementById('receiveDate').value = new Date().toISOString().split('T')[0];
+    renderConsumableTable();
+    renderTransactionTable();
+    loadConsumableSelects();
+    updateDashboard();
+    if (autoSyncEnabled) setTimeout(() => syncData(), 500);
+    alert(`✅ Penerimaan berjaya!\n\n${consumableItems[idx].name}\nJumlah: +${qty} ${consumableItems[idx].unit}\nStok baru: ${consumableItems[idx].currentStock} ${consumableItems[idx].unit}`);
+}
+
+function issueConsumable() {
+    const id = document.getElementById('issueConsumable').value;
+    const qty = parseInt(document.getElementById('issueQuantity').value);
+    const date = document.getElementById('issueDate').value;
+    const dest = document.getElementById('issueDestination').value;
+    const note = document.getElementById('issueNote').value;
+    if (!id || !qty || qty <= 0) { alert('Sila pilih consumable dan masukkan jumlah yang sah!'); return; }
+    if (!dest) { alert('Sila pilih destinasi pengeluaran!'); return; }
+    const idx = consumableItems.findIndex(i => i.id === id);
+    if (idx === -1) { alert('Consumable tidak ditemui!'); return; }
+    if (qty > consumableItems[idx].currentStock) { alert(`❌ Stok tidak mencukupi!\n\nStok semasa: ${consumableItems[idx].currentStock} ${consumableItems[idx].unit}`); return; }
+    consumableItems[idx].currentStock -= qty;
+    consumableItems[idx].updatedAt = new Date().toISOString();
+    consumableTransactions.unshift({ id: 'TXN' + Date.now(), consumableId: id, type: 'issue', quantity: qty, date: date, destination: dest, note: note || 'Pengeluaran stok', createdBy: 'admin', createdAt: new Date().toISOString() });
+    addActivity(`Pengeluaran stok: ${consumableItems[idx].name} (-${qty} ${consumableItems[idx].unit}) ke ${dest}`);
+    document.getElementById('issueForm').reset();
+    document.getElementById('issueDate').value = new Date().toISOString().split('T')[0];
+    renderConsumableTable();
+    renderTransactionTable();
+    loadConsumableSelects();
+    updateDashboard();
+    if (autoSyncEnabled) setTimeout(() => syncData(), 500);
+    alert(`✅ Pengeluaran berjaya!\n\n${consumableItems[idx].name}\nJumlah: -${qty} ${consumableItems[idx].unit}\nStok baru: ${consumableItems[idx].currentStock} ${consumableItems[idx].unit}\nDestinasi: ${dest}`);
+}
+
+function renderTransactionTable() {
+    const tbody = document.getElementById('transactionTableBody');
+    if (consumableTransactions.length === 0) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;">Tiada rekod transaksi</td></tr>'; return; }
+    tbody.innerHTML = consumableTransactions.slice(0, 50).map(t => {
+        const item = consumableItems.find(i => i.id === t.consumableId);
+        return `<tr><td>${new Date(t.date).toLocaleDateString('ms-MY')}</td><td>${item ? item.name : 'N/A'} (${item ? item.code : 'N/A'})</td><td>${t.type === 'receive' ? '<span class="badge badge-good">📥 Terima</span>' : '<span class="badge badge-warning">📤 Keluar</span>'}</td><td><strong>${t.quantity}</strong> ${item ? item.unit : ''}</td><td>${t.destination || (t.type === 'receive' ? (item?.supplier || '-') : '-')}</td><td>${t.note || '-'}</td><td>admin</td></tr>`;
+    }).join('');
+}
+
+function searchTransactions() {
+    const term = document.getElementById('searchTransaction').value.toLowerCase();
+    const tbody = document.getElementById('transactionTableBody');
+    let filtered = consumableTransactions;
+    if (term) filtered = consumableTransactions.filter(t => {
+        const i = consumableItems.find(ii => ii.id === t.consumableId);
+        return (i && (i.name.toLowerCase().includes(term) || i.code.toLowerCase().includes(term))) || (t.destination && t.destination.toLowerCase().includes(term)) || (t.note && t.note.toLowerCase().includes(term));
+    });
+    if (filtered.length === 0) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;">Tiada rekod transaksi</td></tr>'; return; }
+    tbody.innerHTML = filtered.slice(0, 50).map(t => {
+        const item = consumableItems.find(i => i.id === t.consumableId);
+        return `<tr><td>${new Date(t.date).toLocaleDateString('ms-MY')}</td><td>${item ? item.name : 'N/A'} (${item ? item.code : 'N/A'})</td><td>${t.type === 'receive' ? '<span class="badge badge-good">📥 Terima</span>' : '<span class="badge badge-warning">📤 Keluar</span>'}</td><td><strong>${t.quantity}</strong> ${item ? item.unit : ''}</td><td>${t.destination || (t.type === 'receive' ? (item?.supplier || '-') : '-')}</td><td>${t.note || '-'}</td><td>admin</td></tr>`;
+    }).join('');
+}
+
+// ==================== QR CODE ====================
+
+function generateQRCodeForAsset(assetId) {
+    const asset = medicalAssets.find(a => a.id === assetId);
+    if (!asset) { alert('Aset tidak ditemukan!'); return; }
+    const qrData = `HTAR-${asset.assetSerial}\n${asset.name}\n${asset.currentLocation}\nPPM: ${asset.nextPPMDate || 'Tiada'}\n${new Date().toLocaleDateString('ms-MY')}`;
+    document.getElementById('qrModalBody').innerHTML = `
+        <div class="qr-container"><h4 style="text-align:center;margin-bottom:20px;">🔲 QR Code untuk ${asset.name}</h4>
+        <div class="qr-image-container"><img id="qrImage" src="" alt="QR Code" style="width:200px;height:200px;"></div>
+        <div class="qr-info"><h5>Maklumat dalam QR Code:</h5><p><strong>No. Siri:</strong> ${asset.assetSerial}</p><p><strong>Nama:</strong> ${asset.name}</p><p><strong>Lokasi:</strong> ${asset.currentLocation}</p><p><strong>Kategori:</strong> ${asset.category}</p><p><strong>Next PPM:</strong> ${asset.nextPPMDate || 'Tiada'}</p></div>
+        <div class="qr-actions"><button class="btn btn-success" onclick="downloadQRCode()">📥 Muat Turun QR</button><button class="btn btn-primary" onclick="printQRCode()">🖨️ Cetak QR</button><button class="btn btn-warning" onclick="closeQRModal()">✕ Tutup</button></div></div>
+    `;
+    document.getElementById('qrModal').style.display = 'flex';
+    const encodedText = encodeURIComponent(qrData);
+    const qrImage = document.getElementById('qrImage');
+    qrImage.src = `https://chart.googleapis.com/chart?cht=qr&chs=250x250&chld=H|0&chl=${encodedText}`;
+    qrImage.onerror = function() { qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodedText}`; };
+    addActivity(`QR code dijana untuk aset: ${asset.name} (${asset.assetSerial})`);
+}
+
+function generateQRCode() {
+    const assetSerial = document.getElementById('assetSerial').value;
+    const assetName = document.getElementById('assetName').value;
+    const currentLocation = document.getElementById('currentLocation').value;
+    if (!assetSerial || !assetName) { alert('Sila isi No. Siri Aset dan Nama Peralatan terlebih dahulu!'); return; }
+    const qrData = `HTAR-PREVIEW-${assetSerial}\n${assetName}\n${currentLocation || 'Belum ditentukan'}`;
+    document.getElementById('qrModalBody').innerHTML = `
+        <div class="qr-container"><h4 style="text-align:center;margin-bottom:20px;">🔲 Preview QR Code untuk Aset Baru</h4>
+        <div class="qr-image-container"><img id="qrImage" src="" alt="QR Code" style="width:200px;height:200px;"></div>
+        <div class="qr-info"><h5>Maklumat Aset:</h5><p><strong>No. Siri:</strong> ${assetSerial}</p><p><strong>Nama:</strong> ${assetName}</p><p><strong>Lokasi:</strong> ${currentLocation || 'Belum ditentukan'}</p></div>
+        <div class="qr-actions"><button class="btn btn-success" onclick="saveMedicalAssetWithQR()">💾 Simpan & Jana QR</button><button class="btn btn-warning" onclick="closeQRModal()">✕ Tutup</button></div></div>
+    `;
+    document.getElementById('qrModal').style.display = 'flex';
+    const encodedText = encodeURIComponent(qrData);
+    const qrImage = document.getElementById('qrImage');
+    qrImage.src = `https://chart.googleapis.com/chart?cht=qr&chs=250x250&chld=H|0&chl=${encodedText}`;
+    qrImage.onerror = function() { qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodedText}`; };
+}
+
+function saveMedicalAssetWithQR() { if (validateMedicalForm()) { saveMedicalAsset(); closeQRModal(); } }
+
+function downloadQRCode() {
+    const qrImage = document.getElementById('qrImage');
+    if (qrImage && qrImage.src) {
+        const link = document.createElement('a');
+        link.download = `QR_${new Date().toISOString().split('T')[0]}.png`;
+        link.href = qrImage.src;
+        link.click();
+    }
+}
+
+function printQRCode() {
+    const qrImage = document.getElementById('qrImage');
+    if (qrImage && qrImage.src) {
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`<html><body style="text-align:center;"><img src="${qrImage.src}" style="width:200px;"><script>window.onload=function(){setTimeout(function(){window.print();window.close();},500)};<\/script></body></html>`);
+        printWindow.document.close();
+    }
+}
+
+function closeQRModal() { document.getElementById('qrModal').style.display = 'none'; }
+
+// ==================== IMAGE UPLOAD ====================
+
+function initImageUpload() {
+    const container = document.getElementById('imageUploadContainer');
+    const input = document.getElementById('assetImages');
+    if (!container) return;
+    container.addEventListener('click', () => input.click());
+    input.addEventListener('change', (e) => handleImageUpload(e.target.files));
+    container.addEventListener('dragover', (e) => { e.preventDefault(); container.classList.add('drag-over'); });
+    container.addEventListener('dragleave', () => container.classList.remove('drag-over'));
+    container.addEventListener('drop', (e) => { e.preventDefault(); container.classList.remove('drag-over'); if (e.dataTransfer.files.length) handleImageUpload(e.dataTransfer.files); });
+}
+
+function handleImageUpload(files) {
+    const maxSize = 5 * 1024 * 1024;
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+    for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (!allowedTypes.includes(file.type)) { alert(`Fail ${file.name} tidak disokong.`); continue; }
+        if (file.size > maxSize) { alert(`Fail ${file.name} terlalu besar. Maksimum 5MB.`); continue; }
+        if (uploadedImages.length >= 10) { alert('Maksimum 10 gambar dibenarkan.'); break; }
+        const reader = new FileReader();
+        reader.onload = (e) => { uploadedImages.push({ id: Date.now() + i, name: file.name, data: e.target.result, type: file.type, size: file.size }); updateImagePreview(); };
+        reader.readAsDataURL(file);
+    }
+    document.getElementById('assetImages').value = '';
+}
+
+function updateImagePreview() {
+    const preview = document.getElementById('imagePreview');
+    if (!preview) return;
+    preview.innerHTML = '';
+    if (uploadedImages.length === 0) { preview.innerHTML = '<div style="text-align:center;color:#6c757d;padding:20px;">Tiada gambar dimuat naik</div>'; return; }
+    uploadedImages.forEach((img, idx) => {
+        const div = document.createElement('div');
+        div.className = 'image-preview-item';
+        div.innerHTML = `<img src="${img.data}" onclick="viewImage(${idx})"><button class="image-preview-remove" onclick="removeImage(${idx})">×</button><div class="image-preview-name">${img.name}</div>`;
+        preview.appendChild(div);
+    });
+}
+
+function removeImage(index) { uploadedImages.splice(index, 1); updateImagePreview(); }
+function clearUploadedImages() { uploadedImages = []; updateImagePreview(); }
+
+function viewImage(index) {
+    currentImageViewerIndex = index;
+    document.getElementById('viewerImage').src = uploadedImages[index].data;
+    document.getElementById('imageCounter').textContent = `${index + 1} / ${uploadedImages.length}`;
+    document.getElementById('imageViewerModal').style.display = 'flex';
+}
+
+function closeImageViewer() { document.getElementById('imageViewerModal').style.display = 'none'; }
+
+function prevImage() {
+    if (uploadedImages.length > 1) {
+        currentImageViewerIndex = (currentImageViewerIndex - 1 + uploadedImages.length) % uploadedImages.length;
+        viewImage(currentImageViewerIndex);
+    }
+}
+
+function nextImage() {
+    if (uploadedImages.length > 1) {
+        currentImageViewerIndex = (currentImageViewerIndex + 1) % uploadedImages.length;
+        viewImage(currentImageViewerIndex);
+    }
+}
+
+function processImagesForStorage() { return uploadedImages.map(img => ({ name: img.name, data: img.data, type: img.type, size: img.size })); }
+
+function loadAssetImages(images) {
+    if (images && images.length) {
+        uploadedImages = images.map(img => ({ id: Date.now() + Math.random(), name: img.name, data: img.data, type: img.type, size: img.size || 0 }));
+        updateImagePreview();
+    } else clearUploadedImages();
+}
+
+// ==================== REPORTS ====================
+
+function showReportOptions() {
+    const type = document.getElementById('reportType').value;
+    const opts = document.getElementById('reportOptions');
+    if (!type) { opts.style.display = 'none'; return; }
+    let html = '';
+    if (type === 'inventory') html = `<div class="form-group"><label>Kategori</label><select id="reportCategory"><option value="">Semua</option><option>Monitor Vital kritikal</option><option>Monitor Vital basic</option><option>Monitor Vital transport</option><option>Ventilator</option><option>Defibrillator</option></select></div><div class="form-group"><label>Status</label><select id="reportStatus"><option value="">Semua</option><option value="active">Aktif</option><option value="inactive">Tidak Aktif</option></select></div>`;
+    else if (type === 'consumable') html = `<div class="form-group"><label>Kategori</label><select id="reportConsumableCategory"><option value="">Semua</option><option>Alat Pakai Buang (Disposable)</option><option>Ubat & Farmasi</option><option>Alat PPE</option></select></div><div class="form-group"><label>Status Stok</label><select id="reportStockStatus"><option value="">Semua</option><option value="low">Stok Rendah</option><option value="out">Stok Habis</option></select></div>`;
+    else if (type === 'transactions') html = `<div class="form-row"><div class="form-group"><label>Tarikh Dari</label><input type="date" id="reportDateFrom"></div><div class="form-group"><label>Tarikh Hingga</label><input type="date" id="reportDateTo"></div></div><div class="form-group"><label>Jenis</label><select id="reportTransType"><option value="">Semua</option><option value="receive">Penerimaan</option><option value="issue">Pengeluaran</option></select></div>`;
+    else html = '<div class="alert alert-info">Tiada pilihan tambahan.</div>';
+    opts.innerHTML = html;
+    opts.style.display = 'block';
+}
+
+function generateReport() {
+    const type = document.getElementById('reportType').value;
+    const formatRadio = document.querySelector('input[name="format"]:checked');
+    const format = formatRadio ? formatRadio.value : 'print';
+    if (!type) { alert('Sila pilih jenis laporan!'); return; }
+    showLoading();
+    setTimeout(() => {
+        let content = '';
+        if (type === 'inventory') content = generateInventoryReport();
+        else if (type === 'consumable') content = generateConsumableReport();
+        else if (type === 'transactions') content = generateTransactionsReport();
+        else if (type === 'lowstock') content = generateLowStockReport();
+        else content = generateSummaryReport();
+        document.getElementById('reportPreview').innerHTML = content;
+        if (format === 'print') setTimeout(() => window.print(), 500);
+        hideLoading();
+        alert('📊 Laporan berjaya dijana!');
+    }, 500);
+}
+
+function generateInventoryReport() {
+    const cat = document.getElementById('reportCategory')?.value || '';
+    const stat = document.getElementById('reportStatus')?.value || '';
+    let filtered = medicalAssets;
+    if (cat) filtered = filtered.filter(a => a.category === cat);
+    if (stat) filtered = filtered.filter(a => a.status === stat);
+    let html = `<h3 style="text-align:center;">LAPORAN INVENTORI PERALATAN PERUBATAN</h3><p style="text-align:center;">Dihasilkan: ${new Date().toLocaleString('ms-MY')}</p><p>Jumlah: ${filtered.length}</p><hr>`;
+    if (!filtered.length) { html += '<p>Tiada data.</p>'; return html; }
+    html += `<table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#3498db;color:white;"><th>No.Siri</th><th>Nama</th><th>Kategori</th><th>Status Monitor</th><th>Lokasi</th><th>Status</th></tr></thead><tbody>`;
+    filtered.forEach(a => { html += `<tr><td>${a.assetSerial}</td><td>${a.name}</td><td>${a.category}</td><td>${a.monitorStatus || '-'}</td><td>${a.currentLocation}</td><td>${a.status}</td></tr>`; });
+    html += '</tbody></table>';
+    return html;
+}
+
+function generateConsumableReport() {
+    const cat = document.getElementById('reportConsumableCategory')?.value || '';
+    const stock = document.getElementById('reportStockStatus')?.value || '';
+    let filtered = consumableItems;
+    if (cat) filtered = filtered.filter(i => i.category === cat);
+    if (stock) filtered = filtered.filter(i => { const s = i.currentStock || 0, m = i.minStock || 0; if (stock === 'low') return s <= m && s > 0; if (stock === 'out') return s <= 0; return true; });
+    let html = `<h3 style="text-align:center;">LAPORAN STOK CONSUMABLE</h3><p style="text-align:center;">Dihasilkan: ${new Date().toLocaleString('ms-MY')}</p><p>Jumlah: ${filtered.length}</p><hr>`;
+    if (!filtered.length) { html += '<p>Tiada data.</p>'; return html; }
+    html += `<table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#2ecc71;color:white;"><th>Kod</th><th>Nama</th><th>Kategori</th><th>Lokasi</th><th>Stok</th><th>Unit</th><th>Min</th></tr></thead><tbody>`;
+    filtered.forEach(i => { const s = i.currentStock || 0, m = i.minStock || 0, col = s <= 0 ? '#dc3545' : (s <= m ? '#ffc107' : '#28a745'); html += `<tr><td>${i.code}</td><td>${i.name}</td><td>${i.category}</td><td>${i.location}</td><td style="color:${col};font-weight:bold;">${s}</td><td>${i.unit}</td><td>${m}</td></tr>`; });
+    html += '</tbody></table>';
+    return html;
+}
+
+function generateTransactionsReport() {
+    const from = document.getElementById('reportDateFrom')?.value;
+    const to = document.getElementById('reportDateTo')?.value;
+    const type = document.getElementById('reportTransType')?.value;
+    let filtered = consumableTransactions;
+    if (from) filtered = filtered.filter(t => t.date >= from);
+    if (to) filtered = filtered.filter(t => t.date <= to);
+    if (type) filtered = filtered.filter(t => t.type === type);
+    let html = `<h3 style="text-align:center;">LAPORAN TRANSAKSI CONSUMABLE</h3><p style="text-align:center;">Dihasilkan: ${new Date().toLocaleString('ms-MY')}</p><p>Jumlah: ${filtered.length}</p><hr>`;
+    if (!filtered.length) { html += '<p>Tiada data.</p>'; return html; }
+    html += `<table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#17a2b8;color:white;"><th>Tarikh</th><th>Consumable</th><th>Jenis</th><th>Jumlah</th><th>Destinasi/Sumber</th></tr></thead><tbody>`;
+    filtered.slice(0, 100).forEach(t => { const i = consumableItems.find(ii => ii.id === t.consumableId); html += `<tr><td>${new Date(t.date).toLocaleDateString('ms-MY')}</td><td>${i ? i.name : 'N/A'}</td><td>${t.type === 'receive' ? 'Terima' : 'Keluar'}</td><td>${t.quantity}</td><td>${t.destination || (t.type === 'receive' ? (i?.supplier || '-') : '-')}</td></tr>`; });
+    html += '</tbody></table>';
+    return html;
+}
+
+function generateLowStockReport() {
+    const low = consumableItems.filter(i => (i.currentStock || 0) <= (i.minStock || 0));
+    let html = `<h3 style="text-align:center;">LAPORAN STOK RENDAH / HABIS</h3><p style="text-align:center;">Dihasilkan: ${new Date().toLocaleString('ms-MY')}</p><p>Jumlah: ${low.length}</p><hr>`;
+    if (!low.length) { html += '<p>Tiada item dengan stok rendah atau habis.</p>'; return html; }
+    html += `<table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#ffc107;color:#856404;"><th>Kod</th><th>Nama</th><th>Lokasi</th><th>Stok</th><th>Min</th><th>Status</th></tr></thead><tbody>`;
+    low.forEach(i => { const s = i.currentStock || 0, m = i.minStock || 0, status = s <= 0 ? 'HABIS' : 'STOK RENDAH', col = s <= 0 ? '#dc3545' : '#ffc107'; html += `<tr><td>${i.code}</td><td>${i.name}</td><td>${i.location}</td><td style="color:${col};font-weight:bold;">${s} ${i.unit}</td><td>${m} ${i.unit}</td><td><strong style="color:${col};">${status}</strong></td></tr>`; });
+    html += '</tbody></table>';
+    return html;
+}
+
+function generateSummaryReport() {
+    const received = consumableTransactions.filter(t => t.type === 'receive').reduce((s, t) => s + t.quantity, 0);
+    const issued = consumableTransactions.filter(t => t.type === 'issue').reduce((s, t) => s + t.quantity, 0);
+    const fixed = medicalAssets.filter(a => a.monitorStatus === 'Fixed').length;
+    const portable = medicalAssets.filter(a => a.monitorStatus === 'Portable').length;
+    const transport = medicalAssets.filter(a => a.monitorStatus === 'Transport').length;
+    return `<h3 style="text-align:center;">RINGKASAN KESELURUHAN</h3><p style="text-align:center;">Dihasilkan: ${new Date().toLocaleString('ms-MY')}</p><hr><div class="grid-2"><div><h4>🩺 Peralatan Perubatan</h4><p>Jumlah: ${medicalAssets.length}</p><p>Aktif: ${medicalAssets.filter(a => a.status === 'active').length}</p></div><div><h4>📦 Consumable</h4><p>Jumlah: ${consumableItems.length}</p><p>Stok Rendah: ${consumableItems.filter(i => (i.currentStock || 0) <= (i.minStock || 0) && (i.currentStock || 0) > 0).length}</p><p>Stok Habis: ${consumableItems.filter(i => (i.currentStock || 0) <= 0).length}</p></div><div><h4>📊 Transaksi</h4><p>Terima: ${received}</p><p>Keluar: ${issued}</p><p>Baki: ${received - issued}</p></div><div><h4>🖥️ Status Monitor</h4><p>Fixed: ${fixed}</p><p>Portable: ${portable}</p><p>Transport: ${transport}</p></div></div>`;
+}
+
+function quickReport(type) {
+    showLoading();
+    setTimeout(() => {
+        let content = '';
+        if (type === 'medical_assets') content = generateInventoryReport();
+        else if (type === 'consumable_list') content = generateConsumableReport();
+        else if (type === 'low_stock') content = generateLowStockReport();
+        else if (type === 'transactions') content = generateTransactionsReport();
+        else if (type === 'monitor_summary') content = `<h3 style="text-align:center;">Ringkasan Status Monitor</h3><p>Fixed: ${medicalAssets.filter(a => a.monitorStatus === 'Fixed').length}</p><p>Portable: ${medicalAssets.filter(a => a.monitorStatus === 'Portable').length}</p><p>Transport: ${medicalAssets.filter(a => a.monitorStatus === 'Transport').length}</p>`;
+        else content = generateSummaryReport();
+        document.getElementById('reportPreview').innerHTML = `<h3 style="text-align:center;">Laporan Cepat</h3><p style="text-align:center;">Dihasilkan: ${new Date().toLocaleString('ms-MY')}</p>${content}`;
+        hideLoading();
+    }, 500);
+}
+
+// ==================== UTILITY FUNCTIONS ====================
+
+function addActivity(msg) {
+    activities.unshift({ message: msg, timestamp: new Date().toISOString() });
+    if (activities.length > 50) activities = activities.slice(0, 50);
+}
+
+function exportData() {
+    if (!medicalAssets.length && !consumableItems.length) {
+        alert('Tiada data untuk dieksport!');
+        return;
+    }
+    const data = { 
+        medicalAssets, 
+        consumableItems, 
+        consumableTransactions, 
+        exportDate: new Date().toISOString(),
+        totalAssets: medicalAssets.length,
+        totalConsumable: consumableItems.length
+    };
+    const csv = "data:text/csv;charset=utf-8," + 
+        "=== MEDICAL ASSETS ===\n" + 
+        (medicalAssets.length ? Object.keys(medicalAssets[0]).join(",") : "No Data") + "\n" + 
+        medicalAssets.map(i => Object.values(i).join(",")).join("\n") + 
+        "\n\n=== CONSUMABLE ITEMS ===\n" +
+        (consumableItems.length ? Object.keys(consumableItems[0]).join(",") : "No Data") + "\n" +
+        consumableItems.map(i => Object.values(i).join(",")).join("\n") +
+        "\n\n=== TRANSACTIONS ===\n" +
+        (consumableTransactions.length ? Object.keys(consumableTransactions[0]).join(",") : "No Data") + "\n" +
+        consumableTransactions.map(i => Object.values(i).join(",")).join("\n");
+    const a = document.createElement('a');
+    a.href = encodeURI(csv);
+    a.download = `edhtar_export_${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    addActivity('Data diexport ke CSV');
+}
+
+function printReport() { window.print(); }
+
+function quickCheck() {
+    const fixed = medicalAssets.filter(a => a.monitorStatus === 'Fixed').length;
+    const portable = medicalAssets.filter(a => a.monitorStatus === 'Portable').length;
+    const transport = medicalAssets.filter(a => a.monitorStatus === 'Transport').length;
+    alert(`✅ Semakan Pantas:\n\nAset Perubatan: ${medicalAssets.length}\nConsumable: ${consumableItems.length}\n\nMonitor Fixed: ${fixed}\nMonitor Portable: ${portable}\nMonitor Transport: ${transport}\n\nStok Rendah: ${consumableItems.filter(i => (i.currentStock || 0) <= (i.minStock || 0) && (i.currentStock || 0) > 0).length}\nStok Habis: ${consumableItems.filter(i => (i.currentStock || 0) <= 0).length}`);
+    addActivity('Semakan pantas sistem dilakukan');
+}
+
+function printAssetLabel(assetId) {
+    const asset = medicalAssets.find(a => a.id === assetId);
+    if (!asset) { alert('Aset tidak ditemukan!'); return; }
+    const monitorInfo = asset.monitorStatus ? `<br><strong>Status Monitor:</strong> ${asset.monitorStatus}` : '';
+    const win = window.open('', '_blank');
+    win.document.write(`<html><head><style>body{font-family:'Segoe UI',sans-serif;padding:20px;text-align:center;}.label-container{width:10cm;border:2px solid #3498db;border-radius:10px;padding:15px;margin:0 auto;}.hospital-name{font-weight:bold;font-size:14px;}.asset-name{font-size:16px;font-weight:bold;color:#3498db;margin:8px 0;}.asset-details{font-size:11px;text-align:left;}</style></head><body><div class="label-container"><div class="hospital-name">HOSPITAL TENGGU AMPUAN RAHIMAH</div><div class="asset-name">${asset.name.substring(0,25)}</div><div class="asset-details"><strong>No. Siri:</strong> ${asset.assetSerial}<br><strong>Lokasi:</strong> ${asset.currentLocation}${monitorInfo}</div><div class="asset-details" style="margin-top:10px;text-align:center;font-size:9px;">Dihasilkan: ${new Date().toLocaleDateString('ms-MY')}</div></div><script>window.onload=function(){setTimeout(function(){window.print();window.close();},500)};<\/script></body></html>`);
+    win.document.close();
+    addActivity(`Label dicetak untuk aset: ${asset.name} (${asset.assetSerial})`);
+}
+
+function printAssetLabels() {
+    if (!medicalAssets.length) { alert('Tiada aset untuk dicetak label!'); return; }
+    const assets = medicalAssets.slice(0, 8);
+    const win = window.open('', '_blank');
+    win.document.write(`<html><head><style>body{font-family:'Segoe UI',sans-serif;padding:20px;}.labels-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;}.label-container{border:1px solid #ddd;border-radius:8px;padding:12px;}.asset-name{font-weight:bold;font-size:12px;}.asset-serial{font-size:10px;color:#3498db;}</style></head><body><h3 style="text-align:center;">Label Aset - HTAR</h3><div class="labels-grid">${assets.map(a => `<div class="label-container"><div class="asset-name">${a.name.substring(0,20)}</div><div class="asset-serial">${a.assetSerial}</div><div style="font-size:9px;">Lokasi: ${a.currentLocation}</div>${a.monitorStatus ? `<div style="font-size:8px;">Status Monitor: ${a.monitorStatus}</div>` : ''}<div style="font-size:8px;">${new Date().toLocaleDateString('ms-MY')}</div></div>`).join('')}</div><script>window.onload=function(){setTimeout(function(){window.print();window.close();},1000)};<\/script></body></html>`);
+    win.document.close();
+    addActivity(`Label aset dicetak dalam kumpulan (${assets.length} aset)`);
+}
+
+function backupFullData() {
+    if (!medicalAssets.length && !consumableItems.length) {
+        alert('Tiada data untuk dibackup!');
+        return;
+    }
+    const fullBackup = {
+        version: '4.2.0',
+        exportDate: new Date().toISOString(),
+        systemName: 'Sistem Pengurusan Aset dan Consumable EDHTAR',
+        data: {
+            medicalAssets: medicalAssets,
+            consumableItems: consumableItems,
+            consumableTransactions: consumableTransactions,
+            activities: activities,
+            counters: counters
+        },
+        stats: {
+            totalAssets: medicalAssets.length,
+            totalConsumable: consumableItems.length,
+            totalTransactions: consumableTransactions.length,
+            totalActivities: activities.length
+        }
+    };
+    const blob = new Blob([JSON.stringify(fullBackup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `EDHTAR_BACKUP_${new Date().toISOString().split('T')[0]}_${new Date().getTime()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    localStorage.setItem('last_backup', new Date().toLocaleString('ms-MY'));
+    addActivity('Backup penuh data sistem dibuat');
+    alert('✅ Backup penuh berjaya dibuat!\n\nFile JSON akan dimuat turun. Simpan file ini untuk dipulihkan di komputer lain.');
+}
+
+// ==================== CONSOLE HELPERS ====================
+
+// Helper functions untuk debugging melalui console
+console.log('🏥 EDHTAR System Loaded');
+console.log('📊 Available functions:');
+console.log('  - loadAllData() - Muat semula data dari Google Sheets');
+console.log('  - syncData() - Segerakkan data ke Google Sheets');
+console.log('  - medicalAssets - Lihat semua aset perubatan');
+console.log('  - consumableItems - Lihat semua consumable');
+console.log('  - exportData() - Export data ke CSV');
+console.log('  - backupFullData() - Backup penuh data');
+console.log('  - API_URL - URL Google Sheets (tersembunyi)');
+
+// ==================== INIT ====================
+document.addEventListener('DOMContentLoaded', function() {
+    checkLoginStatus();
+});
+</script>
+</body>
+</html>
